@@ -138,6 +138,7 @@ const section = active ?? "dictionary";
     <main class="site-main mx-auto max-w-6xl px-6 py-10">
       <slot />
     </main>
+    <footer class="site-footer"><a href="/privacy">Privacy</a></footer>
 
     <nav class="main-nav bottom-nav" aria-label="Main">
       {navSections.map((n) => (
@@ -264,6 +265,11 @@ const section = active ?? "dictionary";
         onSpy();
         window.addEventListener("scroll", onSpy, { passive: true });
       }
+    </script>
+    <script>
+      // Live production host only; the hostname gate lives in startPostHog.
+      import { startPostHog } from "../lib/analytics/posthog";
+      startPostHog();
     </script>
     <BadgeToaster client:idle />
   </body>

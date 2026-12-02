@@ -1,0 +1,29 @@
+---
+import Layout from "../components/Layout.astro";
+---
+<Layout title="Privacy · IDC Revision">
+  <section class="reading">
+    <h1 class="page-title">Privacy</h1>
+    <div class="prose-card">
+      <p>This is a free revision site I built for myself and my classmates. Here is what it does and does not keep.</p>
+      <ul>
+        <li><strong>How the site is used.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
+        <li><strong>No cookies.</strong> Nothing is stored on your device for analytics. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address.</li>
+        <li><strong>What you type.</strong> It never records what you type, what you click or your screen. No session recordings, no surveys.</li>
+        <li><strong>Visit counts.</strong> Vercel Web Analytics, run by the site's host, also counts visits in a similar cookieless way.</li>
+        <li><strong>Your progress.</strong> The ticks, marks and streaks you see are kept in your browser's local storage on your own device. They never leave it. Clearing this site's data removes them.</li>
+      </ul>
+      <p>I only see totals, never who anyone is.</p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 2.15rem;
+    line-height: 1.12;
+    font-variation-settings: "opsz" 96, "wght" 500;
+    margin-bottom: 1.2rem;
+  }
+</style>

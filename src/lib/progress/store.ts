@@ -3,6 +3,7 @@ import type { StatusValue } from "../status";
 import type { ProgressSnapshot } from "./types";
 import ALIASES from "../../data/progress-aliases.json";
 import { migrateLocalKeys, type Aliases } from "./aliases";
+import { track } from "../analytics/track";
 
 export interface KeyValueStore {
   getItem(key: string): string | null;
@@ -56,6 +57,16 @@ const isLastSeenList = (v: unknown): v is LastSeenEntry[] =>
       typeof e.path === "string" && typeof e.title === "string" && typeof e.at === "number",
   );
 
+/**
+ * Every question mark in the app ends up in writeStatusRaw, so the event is sent from there.
+ * Keys look like `idc-revision:<course>:<item_type>:<item>:<question>`; anything else is ignored.
+ */
+function trackQuestionMarked(key: string, status: StatusValue | "cleared") {
+  const [course, itemType, item, ...questionParts] = key.slice(PREFIX.length).split(":");
+  if (!key.startsWith(PREFIX) || !course || !itemType || !item || questionParts.length === 0) return;
+  track("question_marked", { course, item_type: itemType, item, question: questionParts.join(":"), status });
+}
+
 export function createProgressStore(storage: KeyValueStore, now: () => number = Date.now) {
   const readStatusRaw = (key: string): StatusValue => {
     const value = storage.getItem(key);
@@ -71,15 +82,19 @@ export function createProgressStore(storage: KeyValueStore, now: () => number = 
   return {
     readStatusRaw,
     writeStatusRaw(key: string, value: StatusValue) {
+      const previousValue = readStatusRaw(key);
       if (value === "untried") storage.removeItem(key);
       else storage.setItem(key, value);
       stamp(key);
+      if (value !== previousValue) trackQuestionMarked(key, value === "untried" ? "cleared" : value);
     },
     lectureRead,
     setLectureRead(subject: string, lecture: string, read: boolean) {
+      const wasRead = lectureRead(subject, lecture);
       if (read) storage.setItem(lectureKey(subject, lecture), "read");
       else storage.removeItem(lectureKey(subject, lecture));
       stamp(lectureKey(subject, lecture));
+      if (read && !wasRead) track("lecture_marked_read", { course: subject, lecture });
     },
     /** When each mark last changed. Legacy marks made before stamps existed are absent (treated as 0 by sync). */
     stamps: () => readJson(storage, STAMPS_KEY, isStampIndex, {}),

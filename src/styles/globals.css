@@ -1401,3 +1401,18 @@ html.rail-locked { overflow: hidden; }
   .list-meta { margin-top: 0.3rem; font-family: var(--font-ui); font-size: 0.85rem; color: var(--color-ink-muted); }
   a.list-card:hover .list-title { color: var(--color-accent-ink); }
 }
+
+/* quiet footer link to /privacy; the extra bottom padding keeps it clear of the fixed mobile nav */
+.site-footer {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+}
+.site-footer a { color: var(--color-ink-muted); text-decoration: none; }
+.site-footer a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+@media (max-width: 640px) {
+  .site-main { padding-bottom: 1.5rem; }
+  .site-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
