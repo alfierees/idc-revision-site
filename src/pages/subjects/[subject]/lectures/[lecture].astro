@@ -2,6 +2,7 @@
 import Layout from "../../../../components/Layout.astro";
 import HoverPreview from "../../../../components/HoverPreview.astro";
 import GraphMounter from "../../../../components/GraphMounter.astro";
+import PyRunner from "../../../../components/PyRunner.astro";
 import LectureSidebar from "../../../../components/LectureSidebar.astro";
 import Mermaid from "../../../../components/Mermaid.astro";
 import MarkAsRead from "../../../../components/progress/MarkAsRead";
@@ -82,6 +83,7 @@ const metaParts = [
   </div>
   <Mermaid />
   <GraphMounter />
+  <PyRunner subject={subjectSlug} />
   <HoverPreview subject={subjectSlug} />
 </Layout>
 

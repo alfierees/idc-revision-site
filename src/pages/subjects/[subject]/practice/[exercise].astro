@@ -1,0 +1,45 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import PracticeSidebar from "../../../../components/py/PracticeSidebar.astro";
+import Exercise from "../../../../components/py/Exercise";
+import HoverPreview from "../../../../components/HoverPreview.astro";
+import { getCollection } from "astro:content";
+import { hasPython } from "../../../../lib/pyrun/subjects";
+import { exercisesFor, toExerciseData } from "../../../../lib/pyrun/practice-data";
+import { entrySlug } from "../../../../lib/entry-slug";
+import "../../../../styles/py.css";
+
+export async function getStaticPaths() {
+  const all = await getCollection("practice", (e) => hasPython(e.data.subject));
+  return all.map((e) => ({ params: { subject: e.data.subject, exercise: entrySlug(e.id) } }));
+}
+
+const subjectSlug = Astro.params.subject!;
+const id = Astro.params.exercise!;
+const list = await exercisesFor(subjectSlug);
+const idx = list.findIndex((e) => entrySlug(e.id) === id);
+const entry = list[idx];
+const data = await toExerciseData(entry);
+const prev = list[idx - 1];
+const next = list[idx + 1];
+const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];
+const base = `/subjects/${subjectSlug}/practice`;
+---
+<Layout title={`${data.title} · Practice · ${subject.data.title}`} subject={subjectSlug} active="practice" hasSidebar continueTitle={`Practice: ${data.title}`}>
+  <div id="content-grid" class="content-grid">
+    <PracticeSidebar subject={subjectSlug} current={data.href} />
+    <div class="min-w-0">
+      <p class="doc-meta">
+        <a href={base}>Practice</a>
+        {data.lectureHref && <> · <a href={data.lectureHref}>Lecture {data.lecture}: {data.lectureTitle}</a></>}
+        {data.paperHref && <> · <a href={data.paperHref}>{data.source}</a></>}
+      </p>
+      <Exercise client:load data={data} />
+      <nav class="practice-pager">
+        {prev ? <a href={`${base}/${entrySlug(prev.id)}`} class="pager-prev"><span>← Previous</span>{prev.data.title}</a> : <span />}
+        {next ? <a href={`${base}/${entrySlug(next.id)}`} class="pager-next"><span>Next →</span>{next.data.title}</a> : <span />}
+      </nav>
+    </div>
+  </div>
+  <HoverPreview subject={subjectSlug} />
+</Layout>

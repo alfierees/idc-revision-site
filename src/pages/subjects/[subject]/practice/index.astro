@@ -1,0 +1,217 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import PageHead from "../../../../components/PageHead.astro";
+import { getCollection } from "astro:content";
+import { PY_SUBJECTS } from "../../../../lib/pyrun/subjects";
+import { exercisesFor, lectureRefs } from "../../../../lib/pyrun/practice-data";
+import { KIND_LABEL, LEVEL_LABEL } from "../../../../lib/pyrun/practice";
+import { entrySlug } from "../../../../lib/entry-slug";
+import "../../../../styles/py.css";
+
+export function getStaticPaths() {
+  return [...PY_SUBJECTS].map((subject) => ({ params: { subject } }));
+}
+
+const subjectSlug = Astro.params.subject!;
+const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];
+const base = `/subjects/${subjectSlug}/practice`;
+const exercises = await exercisesFor(subjectSlug);
+const lectures = await lectureRefs(subjectSlug);
+
+const byLecture = new Map<number, typeof exercises>();
+const paperEx = exercises.filter((e) => e.data.paper);
+for (const e of exercises) {
+  if (e.data.paper || e.data.lecture == null) continue;
+  if (!byLecture.has(e.data.lecture)) byLecture.set(e.data.lecture, []);
+  byLecture.get(e.data.lecture)!.push(e);
+}
+const lectureGroups = [...byLecture.entries()].sort((a, b) => a[0] - b[0]);
+
+const projects = (await getCollection("practice-projects", (p) => p.data.subject === subjectSlug)).sort((a, b) => a.data.order - b.data.order);
+const guides = (await getCollection("practice-guides", (g) => g.data.subject === subjectSlug)).sort((a, b) => a.data.order - b.data.order);
+const walkthroughs = guides.filter((g) => g.data.kind === "walkthrough");
+const otherGuides = guides.filter((g) => g.data.kind === "guide");
+const startGuide = otherGuides[0];
+const firstWarmup = exercises.find((e) => e.data.level === "warm-up" && !e.data.paper);
+const mockCount = exercises.filter((e) => e.data.mock).length;
+const counts = { total: exercises.length, papers: paperEx.length };
+---
+<Layout title={`${subject.data.title} · Practice`} subject={subjectSlug} active="practice">
+  <PageHead
+    title="Practice"
+    sub={`Run Python right here in the browser. ${counts.total} exercises checked by tests, ${projects.length} guided projects, and the past-paper coding questions made runnable.`}
+  />
+
+  <section class="practice-start">
+    <div class="practice-start-copy">
+      <h2>New to coding? Start here</h2>
+      <ol>
+        {startGuide && <li><a href={`${base}/guides/${entrySlug(startGuide.id)}`}>{startGuide.data.title}</a>: how to practise, and what to do when you're stuck.</li>}
+        <li>Every Python example in the <a href={`/subjects/${subjectSlug}/lectures`}>lectures</a> now has <b>Run</b>, <b>Edit</b> and <b>Step through</b> buttons. Change a number, run it again, see what happens.</li>
+        {firstWarmup && <li>Do the <a href={`${base}/${entrySlug(firstWarmup.id)}`}>warm-ups</a> for each lecture before the core exercises. Exam-level ones are the size of a real exam question.</li>}
+        <li>When you can do the exercises, build a <a href="#projects">guided project</a>. That's where it starts to feel like real programming.</li>
+      </ol>
+    </div>
+    <div class="practice-tools">
+      <a class="practice-tool" href={`${base}/scratchpad`}>
+        <span class="practice-tool-icon" aria-hidden="true">▶</span>
+        <span><b>Scratchpad</b>A blank editor for trying anything. Saved in your browser.</span>
+      </a>
+      <a class="practice-tool" href={`${base}/mock`}>
+        <span class="practice-tool-icon" aria-hidden="true">⏱</span>
+        <span><b>Timed mock</b>{mockCount} exam-style questions, a clock, and a score at the end.</span>
+      </a>
+      {otherGuides.slice(1).map((g) => (
+        <a class="practice-tool" href={`${base}/guides/${entrySlug(g.id)}`}>
+          <span class="practice-tool-icon" aria-hidden="true">✦</span>
+          <span><b>{g.data.title}</b>{g.data.description}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="practice-section">
+    <div class="practice-section-head">
+      <h2>Exercises by lecture</h2>
+      <p class="practice-progress" data-total={exercises.length - paperEx.length} data-ids={exercises.filter((e) => !e.data.paper).map((e) => entrySlug(e.id)).join(",")}></p>
+    </div>
+    <p class="practice-legend">
+      <span class="py-chip py-chip-warm-up">{LEVEL_LABEL["warm-up"]}</span> one idea at a time
+      <span class="py-chip py-chip-core">{LEVEL_LABEL.core}</span> what the course expects
+      <span class="py-chip py-chip-exam">{LEVEL_LABEL.exam}</span> the size of a real exam question
+    </p>
+    <div class="practice-lectures">
+      {lectureGroups.map(([n, list]) => {
+        const lec = lectures.get(n);
+        return (
+          <details class="practice-lecture" open={n <= 2}>
+            <summary>
+              <span class="practice-lecture-n">{n}</span>
+              <span class="practice-lecture-title">{lec?.title ?? `Lecture ${n}`}</span>
+              <span class="practice-lecture-count" data-ids={list.map((e) => entrySlug(e.id)).join(",")}>{list.length} exercises</span>
+            </summary>
+            <ul class="practice-list">
+              {list.map((e) => (
+                <li>
+                  <a href={`${base}/${entrySlug(e.id)}`} data-ex-id={entrySlug(e.id)}>
+                    <span class="practice-tick" aria-hidden="true"></span>
+                    <span class="practice-item-title">{e.data.title}</span>
+                    <span class="practice-item-chips">
+                      <span class="py-chip py-chip-kind">{KIND_LABEL[e.data.kind]}</span>
+                      <span class={`py-chip py-chip-${e.data.level}`}>{LEVEL_LABEL[e.data.level]}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+              {lec && (
+                <li class="practice-list-foot">
+                  <a href={lec.href}>Read Lecture {n} with runnable examples →</a>
+                </li>
+              )}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  </section>
+
+  {paperEx.length > 0 && (
+    <section class="practice-section">
+      <div class="practice-section-head">
+        <h2>Past-paper coding questions</h2>
+      </div>
+      <p class="practice-intro">The "write a function" questions from the real exams, with tests built from each paper's own examples. They also appear inside the past papers, right under each question.</p>
+      <ul class="practice-list practice-list-card">
+        {paperEx.map((e) => (
+          <li>
+            <a href={`${base}/${entrySlug(e.id)}`} data-ex-id={entrySlug(e.id)}>
+              <span class="practice-tick" aria-hidden="true"></span>
+              <span class="practice-item-title">{e.data.title}<span class="practice-item-sub">{e.data.source}</span></span>
+              <span class="practice-item-chips">
+                <span class={`py-chip py-chip-${e.data.level}`}>{LEVEL_LABEL[e.data.level]}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {projects.length > 0 && (
+    <section class="practice-section" id="projects">
+      <div class="practice-section-head">
+        <h2>Guided projects</h2>
+      </div>
+      <p class="practice-intro">Small real programs, built in stages. Each stage adds one feature and has its own tests, so you never face a blank page.</p>
+      <ul class="card-grid">
+        {projects.map((p) => (
+          <li>
+            <a href={`${base}/projects/${entrySlug(p.id)}`} class="list-card group project-card" data-project={entrySlug(p.id)} data-stages={p.data.stages.length}>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class={`py-chip py-chip-${p.data.level}`}>{LEVEL_LABEL[p.data.level]}</span>
+                <span class="py-chip py-chip-kind">{p.data.stages.length} stages</span>
+                <span class="project-progress"></span>
+              </div>
+              <div class="mt-2 font-display text-lg text-ink" style="font-variation-settings: 'opsz' 36, 'wght' 520;">{p.data.title}</div>
+              <div class="mt-1 font-ui text-sm text-ink-muted">{p.data.summary}</div>
+              <div class="mt-2 font-ui text-xs text-ink-faint">Uses: {p.data.topics.join(", ")}</div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {walkthroughs.length > 0 && (
+    <section class="practice-section">
+      <div class="practice-section-head">
+        <h2>"How I'd approach it" walkthroughs</h2>
+      </div>
+      <p class="practice-intro">Problems solved out loud: understand the question, plan in plain English, write pseudocode, then code. The thinking is the part that transfers to the exam.</p>
+      <ul class="card-grid">
+        {walkthroughs.map((g) => (
+          <li>
+            <a href={`${base}/guides/${entrySlug(g.id)}`} class="list-card group">
+              <div class="font-display text-lg text-ink" style="font-variation-settings: 'opsz' 36, 'wght' 520;">{g.data.title}</div>
+              {g.data.description && <div class="mt-1 font-ui text-sm text-ink-muted">{g.data.description}</div>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Layout>
+
+<script>
+  import { solvedIds, SOLVED_EVENT } from "../../../../lib/pyrun/practice";
+  const subject = location.pathname.split("/")[2];
+  const paint = () => {
+    const solved = solvedIds(subject);
+    document.querySelectorAll<HTMLElement>("[data-ex-id]").forEach((a) => a.classList.toggle("is-solved", solved.has(a.dataset.exId!)));
+    document.querySelectorAll<HTMLElement>(".practice-lecture-count").forEach((el) => {
+      const ids = (el.dataset.ids ?? "").split(",").filter(Boolean);
+      const done = ids.filter((id) => solved.has(id)).length;
+      if (done) el.textContent = `${done} / ${ids.length} solved`;
+      el.classList.toggle("all-done", done === ids.length && ids.length > 0);
+    });
+    const prog = document.querySelector<HTMLElement>(".practice-progress");
+    if (prog) {
+      const ids = (prog.dataset.ids ?? "").split(",").filter(Boolean);
+      const done = ids.filter((id) => solved.has(id)).length;
+      prog.textContent = done ? `${done} of ${ids.length} solved on this device` : "";
+    }
+    document.querySelectorAll<HTMLElement>(".project-card").forEach((card) => {
+      try {
+        const st = JSON.parse(localStorage.getItem(`idc-py:project:${card.dataset.project}`) ?? "null");
+        const out = card.querySelector(".project-progress");
+        if (st && out && typeof st.stage === "number") {
+          const total = Number(card.dataset.stages);
+          out.textContent = st.stage >= total ? "✓ Finished" : `On stage ${st.stage + 1}`;
+        }
+      } catch {}
+    });
+  };
+  paint();
+  window.addEventListener(SOLVED_EVENT, paint);
+  window.addEventListener("pageshow", paint);
+</script>

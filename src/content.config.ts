@@ -172,6 +172,92 @@ const examPrep = defineCollection({
   }),
 });
 
+
+// ---- Python practice (courses in src/lib/pyrun/subjects.ts) ----
+// A test run against the student's code in the browser. `call` + `expect`:
+// evaluate an expression and compare with a Python literal. `stdin` feeds
+// input(); `stdout` / `contains` check what was printed; `check` is raw
+// Python with asserts. Every exercise's solution is run against its own tests
+// by tests/practice-exercises.test.ts.
+const pyTest = z.object({
+  name: z.string().optional(),
+  call: z.string().optional(),
+  expect: z.string().optional(),
+  stdin: z.array(z.coerce.string()).optional(),
+  stdout: z.string().optional(),
+  contains: z.array(z.string()).optional(),
+  check: z.string().optional(),
+  hidden: z.boolean().optional(),
+});
+
+const practice = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/practice" }),
+  schema: z.object({
+    title: z.string(),
+    subject: z.string(),
+    kind: z.enum(["write", "fill", "fix", "predict", "parsons"]),
+    level: z.enum(["warm-up", "core", "exam"]),
+    /** Lecture number this practises (groups the index). */
+    lecture: z.number().optional(),
+    order: z.number().default(0),
+    topics: z.array(z.string()).default([]),
+    /** Past-paper origin, e.g. "2022 Moed A, Part Two (a)", and the paper's slug. */
+    source: z.string().optional(),
+    paper: z.string().optional(),
+    starter: z.string().default(""),
+    solution: z.string().default(""),
+    /** predict: the code to read, its exact output, and optional wrong options. */
+    code: z.string().optional(),
+    output: z.string().optional(),
+    options: z.array(z.string()).optional(),
+    /** parsons: extra lines that don't belong. */
+    distractors: z.array(z.string()).default([]),
+    tests: z.array(pyTest).default([]),
+    setup: z.string().optional(),
+    hints: z.array(z.string()).default([]),
+    explanation: z.string().default(""),
+    /** Eligible for the timed mock. */
+    mock: z.boolean().default(false),
+  }),
+});
+
+// Guided projects: one program built up over stages, each with its own tests.
+const practiceProjects = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/practice-projects" }),
+  schema: z.object({
+    title: z.string(),
+    subject: z.string(),
+    order: z.number().default(0),
+    level: z.enum(["warm-up", "core", "exam"]),
+    summary: z.string(),
+    lectures: z.array(z.number()).default([]),
+    topics: z.array(z.string()).default([]),
+    starter: z.string().default(""),
+    stages: z.array(
+      z.object({
+        title: z.string(),
+        task: z.string(),
+        tests: z.array(pyTest).default([]),
+        hints: z.array(z.string()).default([]),
+        /** The whole program as it should look after this stage. */
+        solution: z.string(),
+      }),
+    ),
+  }),
+});
+
+// Long-form practice pages: walkthroughs, the project idea bank, how-to guides.
+const practiceGuides = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/practice-guides" }),
+  schema: z.object({
+    title: z.string(),
+    subject: z.string(),
+    kind: z.enum(["walkthrough", "guide"]),
+    order: z.number().default(0),
+    description: z.string().optional(),
+  }),
+});
+
 export const collections = {
   subjects,
   terms,
@@ -181,4 +267,7 @@ export const collections = {
   "past-papers": pastPapers,
   glossary,
   "exam-prep": examPrep,
+  practice,
+  "practice-projects": practiceProjects,
+  "practice-guides": practiceGuides,
 };
