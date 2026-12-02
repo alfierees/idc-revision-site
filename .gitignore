@@ -38,3 +38,4 @@ src/generated/
 .verify/
 .verify-shots/
 public/pyodide/
+__pycache__/
