@@ -391,7 +391,11 @@ def run_tests(req_json):
             res["call"] = t["call"]
         if t.get("stdin"):
             res["stdin"] = t["stdin"]
-        with _Patched(out, list(t.get("stdin") or []), False, echo=False):
+        stdin = list(t.get("stdin") or [])
+        # A function test feeds its input to the call, not to the program's
+        # main part (which may ask for input of its own as the file runs).
+        is_call = "call" in t
+        with _Patched(out, [] if is_call else stdin, False, echo=False) as patched:
             random.seed(req.get("seed", 0))
             try:
                 if setup:
@@ -402,10 +406,11 @@ def run_tests(req_json):
                     # A function test on a whole program: the main part
                     # asked for input the test doesn't give. Everything
                     # defined before that point is still there to test.
-                    if t.get("stdin") or not ("call" in t or "check" in t):
+                    if not is_call and (stdin or "check" not in t):
                         raise
                 passed = True
-                if "call" in t:
+                if is_call:
+                    patched.queue[:] = stdin
                     printed_before = out.size
                     got = eval(compile(t["call"], "<test>", "eval"), ns)
                     expected = eval(t["expect"], {"__builtins__": builtins})

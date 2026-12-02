@@ -4,7 +4,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { renderMarkdownString } from "../render-markdown-string";
 import { buildLinkMap } from "../known-links";
 import { entrySlug } from "../entry-slug";
-import type { ExerciseData, ExerciseLevel } from "./practice";
+import type { ExerciseData, ExerciseLevel, ProjectData } from "./practice";
 
 export const LEVEL_ORDER: Record<ExerciseLevel, number> = { "warm-up": 0, core: 1, exam: 2 };
 
@@ -77,5 +77,29 @@ export async function toExerciseData(e: CollectionEntry<"practice">): Promise<Ex
     setup: e.data.setup,
     hintsHtml: await Promise.all(e.data.hints.map((h) => md(h).then((html) => html.replace(/^<p>([\s\S]*)<\/p>\s*$/, "$1")))),
     explanationHtml: e.data.explanation ? await md(e.data.explanation) : "",
+  };
+}
+
+export async function toProjectData(p: CollectionEntry<"practice-projects">): Promise<ProjectData> {
+  const subject = p.data.subject;
+  const links = await buildLinkMap(subject);
+  const md = (s: string) => renderMarkdownString(s, subject, links);
+  const inline = (s: string) => md(s).then((html) => html.replace(/^<p>([\s\S]*)<\/p>\s*$/, "$1"));
+  return {
+    id: entrySlug(p.id),
+    subject,
+    title: p.data.title,
+    level: p.data.level,
+    starter: p.data.starter,
+    setup: p.data.setup,
+    stages: await Promise.all(
+      p.data.stages.map(async (s) => ({
+        title: s.title,
+        taskHtml: await md(s.task),
+        hintsHtml: await Promise.all(s.hints.map(inline)),
+        tests: s.tests,
+        solution: s.solution,
+      })),
+    ),
   };
 }

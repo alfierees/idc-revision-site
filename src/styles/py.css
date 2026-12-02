@@ -781,3 +781,51 @@
   color: var(--color-ink-muted);
 }
 .pyex-embed-task[open] > summary { margin-bottom: 0.5rem; }
+
+/* ---------------------------------------------------------- guided projects */
+.pyproj-summary { color: var(--color-ink-soft); margin: 0.35rem 0 0; max-width: 46rem; }
+.pyproj-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.pyproj-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.4rem;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 999px;
+  background: var(--color-card);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.pyproj-stage:disabled { cursor: not-allowed; opacity: 0.55; }
+.pyproj-stage.is-current { border-color: var(--color-accent-2); color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-accent-2); }
+.pyproj-stage-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--color-rule);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+.pyproj-stage-done .pyproj-stage-n { background: var(--color-status-done); color: #fff; }
+.pyproj-task { margin-bottom: 0.9rem; }
+.pyproj-next { margin: 0.9rem 0; }
+.pyproj-extra { margin-top: 2rem; }
+
+/* The editor's code font: no ligatures (students must see `>=`, `==`, `!=`). */
+.cm-editor .cm-content,
+.cm-editor .cm-line {
+  font-feature-settings: "kern", "liga" 0, "calt" 0;
+  font-variant-ligatures: none;
+}
+.practice-guide { margin-top: 1.5rem; max-width: 46rem; }

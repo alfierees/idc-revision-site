@@ -79,8 +79,9 @@ export function useProgram(findPrelude?: PreludeFinder) {
     state,
     /** Lines typed into input() during the last run (for the step-through view). */
     inputs: () => [...session.current.stdin],
-    run(code: string) {
-      session.current = { ...session.current, code, stdin: [], prelude: "", used: [], seed: Math.floor(Math.random() * 1e9) };
+    /** `setup` runs silently first (e.g. a project's data file). */
+    run(code: string, setup = "") {
+      session.current = { ...session.current, code, stdin: [], prelude: setup, used: [], seed: Math.floor(Math.random() * 1e9) };
       return exec(true);
     },
     submit(line: string) {

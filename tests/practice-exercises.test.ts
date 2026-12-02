@@ -8,9 +8,14 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
 import yaml from "js-yaml";
 
-const HARNESS = "src/lib/pyrun/harness.py";
+const HARNESS = resolve("src/lib/pyrun/harness.py");
+// Exercises may write files (projects with a data file), so run in a temp dir.
+const WORKDIR = mkdtempSync(join(tmpdir(), "idc-py-"));
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
 function frontmatter(path: string): any {
@@ -21,7 +26,7 @@ function frontmatter(path: string): any {
 }
 
 function harness(op: "run" | "test", req: object): any {
-  const r = spawnSync("python3", ["-I", HARNESS, op], { input: JSON.stringify(req), encoding: "utf8", timeout: 20_000 });
+  const r = spawnSync("python3", ["-I", HARNESS, op], { input: JSON.stringify(req), encoding: "utf8", timeout: 20_000, cwd: WORKDIR });
   if (r.status !== 0) throw new Error(`harness failed: ${r.stderr}`);
   return JSON.parse(r.stdout);
 }
@@ -69,16 +74,16 @@ describe.skipIf(!hasPython)("practice exercises", () => {
     const fm = frontmatter(file);
     fm.stages.forEach((stage: any, i: number) => {
       it(`${file.replace("src/content/practice-projects/", "")} stage ${i + 1}`, () => {
-        const res = harness("test", { code: stage.solution, tests: stage.tests });
+        const res = harness("test", { code: stage.solution, tests: stage.tests, setup: fm.setup });
         expect(failing(res), "stage solution must pass").toEqual([]);
         expect(res.ok).toBe(true);
         // Later stages' solutions must still pass the earlier stages' tests.
         for (let j = 0; j < i; j++) {
-          const back = harness("test", { code: stage.solution, tests: fm.stages[j].tests });
+          const back = harness("test", { code: stage.solution, tests: fm.stages[j].tests, setup: fm.setup });
           expect(failing(back), `stage ${i + 1} solution vs stage ${j + 1} tests`).toEqual([]);
         }
         if (i === 0) {
-          const start = harness("test", { code: fm.starter ?? "", tests: stage.tests });
+          const start = harness("test", { code: fm.starter ?? "", tests: stage.tests, setup: fm.setup });
           expect(start.ok, "starter must not already pass").toBe(false);
         }
       });

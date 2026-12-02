@@ -124,3 +124,42 @@ export const normOutput = (s: string) =>
 
 /** Splits fill-the-blank starter code on runs of 3+ underscores. */
 export const BLANK_RE = /_{3,}/g;
+
+export interface ProjectStage {
+  title: string;
+  taskHtml: string;
+  hintsHtml: string[];
+  tests: TestSpec[];
+  solution: string;
+}
+
+export interface ProjectData {
+  id: string;
+  subject: string;
+  title: string;
+  level: ExerciseLevel;
+  starter: string;
+  setup: string;
+  stages: ProjectStage[];
+}
+
+/** Saved progress on a guided project: the code, and how many stages pass. */
+export interface ProjectState {
+  code: string;
+  stage: number;
+}
+const PROJECT_KEY = (id: string) => `idc-py:project:${id}`;
+export function loadProject(id: string): ProjectState | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(PROJECT_KEY(id)) ?? "null");
+    return v && typeof v.code === "string" && typeof v.stage === "number" ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function saveProject(id: string, st: ProjectState | null) {
+  try {
+    if (st) localStorage.setItem(PROJECT_KEY(id), JSON.stringify(st));
+    else localStorage.removeItem(PROJECT_KEY(id));
+  } catch {}
+}

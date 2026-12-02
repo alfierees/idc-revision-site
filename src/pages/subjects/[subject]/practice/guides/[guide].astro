@@ -1,0 +1,38 @@
+---
+import Layout from "../../../../../components/Layout.astro";
+import PracticeSidebar from "../../../../../components/py/PracticeSidebar.astro";
+import HoverPreview from "../../../../../components/HoverPreview.astro";
+import PyRunner from "../../../../../components/PyRunner.astro";
+import { getCollection } from "astro:content";
+import { hasPython } from "../../../../../lib/pyrun/subjects";
+import { entrySlug } from "../../../../../lib/entry-slug";
+import { renderMarkdownString } from "../../../../../lib/render-markdown-string";
+import { buildLinkMap } from "../../../../../lib/known-links";
+import "../../../../../styles/py.css";
+
+export async function getStaticPaths() {
+  const all = await getCollection("practice-guides", (g) => hasPython(g.data.subject));
+  return all.map((g) => ({ params: { subject: g.data.subject, guide: entrySlug(g.id) }, props: { entry: g } }));
+}
+
+const { entry } = Astro.props;
+const subjectSlug = Astro.params.subject!;
+const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];
+const base = `/subjects/${subjectSlug}/practice`;
+const href = `${base}/guides/${entrySlug(entry.id)}`;
+const html = await renderMarkdownString(entry.body ?? "", subjectSlug, await buildLinkMap(subjectSlug));
+const label = entry.data.kind === "walkthrough" ? "Walkthrough" : "Guide";
+---
+<Layout title={`${entry.data.title} · Practice · ${subject.data.title}`} subject={subjectSlug} active="practice" hasSidebar continueTitle={entry.data.title}>
+  <div id="content-grid" class="content-grid">
+    <PracticeSidebar subject={subjectSlug} current={href} />
+    <div class="min-w-0">
+      <p class="doc-meta"><a href={base}>Practice</a> · {label}</p>
+      <h1 class="pyex-title" style="font-size: 2rem;">{entry.data.title}</h1>
+      {entry.data.description && <p class="pyproj-summary">{entry.data.description}</p>}
+      <article class="prose-card practice-guide" set:html={html} />
+    </div>
+  </div>
+  <HoverPreview subject={subjectSlug} />
+  <PyRunner subject={subjectSlug} />
+</Layout>

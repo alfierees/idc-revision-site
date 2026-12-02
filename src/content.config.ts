@@ -233,6 +233,8 @@ const practiceProjects = defineCollection({
     lectures: z.array(z.number()).default([]),
     topics: z.array(z.string()).default([]),
     starter: z.string().default(""),
+    /** Runs before every test, e.g. to create a data file. */
+    setup: z.string().default(""),
     stages: z.array(
       z.object({
         title: z.string(),

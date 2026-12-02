@@ -29,15 +29,20 @@ const currentGroup = [...groups.entries()].find(([, items]) => items.some((i) =>
   <p class="toc-label"><a href={base}>Practice</a></p>
   <nav class="toc-other practice-nav">
     <a href={`${base}/scratchpad`} class={current === `${base}/scratchpad` ? "is-current" : ""}>Scratchpad</a>
+    {guides.filter((g) => g.data.kind === "guide").map((g) => (
+      <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title}</a>
+    ))}
+    {mcqPapers.length > 0 && <p class="practice-nav-head">Multiple choice</p>}
     {mcqPapers.map((p) => (
       <a href={`/subjects/${subject}/past-papers/${entrySlug(p.id)}`}>{p.data.label ?? p.data.title}</a>
-    ))}
-    {guides.map((g) => (
-      <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title}</a>
     ))}
     {projects.length > 0 && <p class="practice-nav-head">Guided projects</p>}
     {projects.map((p) => (
       <a href={`${base}/projects/${entrySlug(p.id)}`} class={current === `${base}/projects/${entrySlug(p.id)}` ? "is-current" : ""}>{p.data.title}</a>
+    ))}
+    {guides.some((g) => g.data.kind === "walkthrough") && <p class="practice-nav-head">Walkthroughs</p>}
+    {guides.filter((g) => g.data.kind === "walkthrough").map((g) => (
+      <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title.replace(/^Walkthrough:\s*/, "")}</a>
     ))}
     {[...groups.entries()].map(([label, items]) => (
       <details open={label === currentGroup}>
