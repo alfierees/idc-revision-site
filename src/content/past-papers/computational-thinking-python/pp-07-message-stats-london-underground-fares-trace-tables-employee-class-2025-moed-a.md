@@ -56,6 +56,10 @@ in_scope: true
 
 ## Q1: Message statistics (30 pts)
 
+```pyexercise
+id: pp07-message-stats
+```
+
 ### a. `count_long_words` (10 pts)
 
 **Question.** Write a function called `count_long_words` that takes two parameters: `message` (string), a text message, and `min_length` (int), the minimum length for a word to be considered long. The function should return the number of words whose length is greater than or equal to `min_length`. A word is defined as a sequence of characters not containing spaces.
@@ -208,6 +212,10 @@ Long Word Count in Each Message:
 
 The London Underground fare system is based on zones (1-6). Zone 1 covers central London, with zones 2-6 forming rings around it. You will build a program that lets users input station data, calculate trip fares, and analyze trip costs.
 
+```pyexercise
+id: pp07-underground-functions
+```
+
 ### a. `create_underground_stations` (9 pts)
 
 **Question.** Write a function `create_underground_stations` that takes a single parameter `n` (integer), the number of stations. The function asks the user to enter the data of `n` stations into a dictionary representing the underground system. For each station, ask for `station_name` (string), the station's name, and `fare_zone` (integer in the range 1-6), the fare zone in which the station is located. The function should return a dictionary where station names are keys and zones are values.
@@ -350,6 +358,10 @@ Trips per fare:
 £3: 1 trip(s)
 ```
 
+```pyexercise
+id: pp07-trip-program
+```
+
 > [!success] Official answer (as printed in the key)
 > ```python
 > # Main program
@@ -453,6 +465,10 @@ def mystery_sequence(n):
 mystery_sequence(7)
 ```
 
+```pyexercise
+id: pp07-mystery-sequence
+```
+
 > [!success] Official answer
 > Trace table (values after each pass of the loop body; the first row is the initial assignment):
 >
@@ -503,6 +519,10 @@ def process_string(text):
     return result
 
 print(process_string("aabbbcc"))
+```
+
+```pyexercise
+id: pp07-process-string
 ```
 
 > [!success] Official answer
@@ -592,6 +612,10 @@ Employee 1: Employee(name='Jane Smith', position='Senior Developer', base_salary
 Employee 2: Employee(name='John Doe', position='Developer', base_salary=75000)
 Bonus for employee 1: $8500.00
 Are the employees equal? False
+```
+
+```pyexercise
+id: pp07-employee-fill
 ```
 
 > [!success] Official answers

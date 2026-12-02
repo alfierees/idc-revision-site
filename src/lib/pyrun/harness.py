@@ -396,7 +396,14 @@ def run_tests(req_json):
             try:
                 if setup:
                     exec(compile(setup, "<setup>", "exec"), ns)
-                exec(compile(code, MAIN, "exec"), ns)
+                try:
+                    exec(compile(code, MAIN, "exec"), ns)
+                except (EOFError, NeedInput):
+                    # A function test on a whole program: the main part
+                    # asked for input the test doesn't give. Everything
+                    # defined before that point is still there to test.
+                    if t.get("stdin") or not ("call" in t or "check" in t):
+                        raise
                 passed = True
                 if "call" in t:
                     printed_before = out.size

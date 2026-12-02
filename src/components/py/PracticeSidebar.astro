@@ -22,13 +22,16 @@ for (const e of exercises) {
 }
 const projects = (await getCollection("practice-projects", (p) => p.data.subject === subject)).sort((a, b) => a.data.order - b.data.order);
 const guides = (await getCollection("practice-guides", (g) => g.data.subject === subject)).sort((a, b) => a.data.order - b.data.order);
+const mcqPapers = (await getCollection("past-papers", (p) => p.data.subject === subject && /\/mcq-/.test(p.id))).sort((a, b) => a.id.localeCompare(b.id));
 const currentGroup = [...groups.entries()].find(([, items]) => items.some((i) => i.href === current))?.[0];
 ---
 <aside class="rail practice-rail">
   <p class="toc-label"><a href={base}>Practice</a></p>
   <nav class="toc-other practice-nav">
     <a href={`${base}/scratchpad`} class={current === `${base}/scratchpad` ? "is-current" : ""}>Scratchpad</a>
-    <a href={`${base}/mock`} class={current === `${base}/mock` ? "is-current" : ""}>Timed mock</a>
+    {mcqPapers.map((p) => (
+      <a href={`/subjects/${subject}/past-papers/${entrySlug(p.id)}`}>{p.data.label ?? p.data.title}</a>
+    ))}
     {guides.map((g) => (
       <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title}</a>
     ))}

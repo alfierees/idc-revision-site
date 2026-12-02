@@ -33,7 +33,7 @@ const walkthroughs = guides.filter((g) => g.data.kind === "walkthrough");
 const otherGuides = guides.filter((g) => g.data.kind === "guide");
 const startGuide = otherGuides[0];
 const firstWarmup = exercises.find((e) => e.data.level === "warm-up" && !e.data.paper);
-const mockCount = exercises.filter((e) => e.data.mock).length;
+const mcqPapers = (await getCollection("past-papers", (p) => p.data.subject === subjectSlug && /\/mcq-/.test(p.id))).sort((a, b) => a.id.localeCompare(b.id));
 const counts = { total: exercises.length, papers: paperEx.length };
 ---
 <Layout title={`${subject.data.title} · Practice`} subject={subjectSlug} active="practice">
@@ -57,10 +57,12 @@ const counts = { total: exercises.length, papers: paperEx.length };
         <span class="practice-tool-icon" aria-hidden="true">▶</span>
         <span><b>Scratchpad</b>A blank editor for trying anything. Saved in your browser.</span>
       </a>
-      <a class="practice-tool" href={`${base}/mock`}>
-        <span class="practice-tool-icon" aria-hidden="true">⏱</span>
-        <span><b>Timed mock</b>{mockCount} exam-style questions, a clock, and a score at the end.</span>
-      </a>
+      {mcqPapers.map((p) => (
+        <a class="practice-tool" href={`/subjects/${subjectSlug}/past-papers/${entrySlug(p.id)}`}>
+          <span class="practice-tool-icon" aria-hidden="true">✓</span>
+          <span><b>{p.data.label ?? p.data.title}</b>Multiple-choice questions in case this year's exam is multiple choice: {p.data.topics?.toLowerCase()}.</span>
+        </a>
+      ))}
       {otherGuides.slice(1).map((g) => (
         <a class="practice-tool" href={`${base}/guides/${entrySlug(g.id)}`}>
           <span class="practice-tool-icon" aria-hidden="true">✦</span>

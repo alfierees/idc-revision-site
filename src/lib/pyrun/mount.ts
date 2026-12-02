@@ -50,10 +50,18 @@ function langOf(block: Element): string {
   return (block.querySelector(":scope > .code-bar .lang")?.textContent ?? "").trim().toLowerCase();
 }
 
+/** Code in a multiple-choice question's prompt stays static: running it
+ * would give the answer away. The same code in the working (shown after
+ * answering) is runnable. */
+function inMcqPrompt(block: Element): boolean {
+  const card = block.closest(".question-body")?.parentElement;
+  return !!card?.querySelector(':scope > astro-island[component-url*="McQuestion"], :scope > .mc');
+}
+
 function mountCells(root: ParentNode) {
   const blocks = Array.from(root.querySelectorAll(".codeblock:not(.pycell-box)")).filter((b) => PY_LANGS.has(langOf(b)));
   for (const block of blocks) {
-    if (!block.isConnected || block.closest(".pycell")) continue;
+    if (!block.isConnected || block.closest(".pycell") || inMcqPrompt(block)) continue;
     const codeEl = block.querySelector("pre > code");
     if (!codeEl) continue;
     const code = (codeEl.textContent ?? "").replace(/\n$/, "");

@@ -525,9 +525,18 @@ export default function Exercise({ data, embedded, mock, onResult }: Props) {
       <div class="pyex-body">
         {!embedded && <Html class="pyex-prompt prose-card" html={data.promptHtml} />}
         {embedded && (
-          <p class="py-note" style={{ padding: "0 0 0.6rem" }}>
-            Write your answer and press <b>Check</b> to run it against tests. <a href={data.href}>Open on its own page</a>.
-          </p>
+          <>
+            <p class="py-note" style={{ padding: "0 0 0.6rem" }}>
+              {data.kind === "predict"
+                ? "Work out the output, type it in, then run the code to check."
+                : "Write your answer and press Check to run it against tests."}{" "}
+              <a href={data.href}>Open on its own page</a>.
+            </p>
+            <details class="pyex-embed-task">
+              <summary>Exactly what the checker expects</summary>
+              <Html class="pyex-prompt prose-card" html={data.promptHtml} />
+            </details>
+          </>
         )}
         <Kind data={data} mock={mock} onPass={onPass} onResult={onResult} />
         {justSolved && data.kind !== "predict" && data.explanationHtml && (

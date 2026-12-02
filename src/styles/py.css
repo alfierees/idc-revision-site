@@ -770,3 +770,14 @@
 .scratch-tips summary { cursor: pointer; font-weight: 700; color: var(--color-ink); }
 .scratch-tips ul { margin: 0.5rem 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .scratchpad .py-editor .cm-editor { min-height: 22rem; }
+
+/* Exercise embedded in a past paper: sits under the question text. */
+.pyex-embed { margin: 1rem 0; }
+.pyex-embed .pyex { margin: 0; }
+.pyex-embed-task { margin: 0 0 0.75rem; }
+.pyex-embed-task > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+.pyex-embed-task[open] > summary { margin-bottom: 0.5rem; }

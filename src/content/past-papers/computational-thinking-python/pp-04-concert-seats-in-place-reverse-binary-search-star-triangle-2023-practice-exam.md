@@ -63,6 +63,10 @@ seats[0][1] = ["Michelle Obama", 59]
 seats[35][9] = []
 ```
 
+```pyexercise
+id: pp04-concert-seats
+```
+
 ### a. Is the seat available? (5 points)
 
 **Question.** Write a function for selling concert tickets which takes the list `seats`, a row number `row` and a column number `col`, and returns `True` if the seat is available and `False` if not. For `row=0, col=1` it returns `False`; for `row=35, col=9` it returns `True`.
@@ -180,6 +184,10 @@ A **nested loop** visits every cell. For occupied seats, `seats[i][j][1]` is the
 
 **Question.** Write a function that takes a list and reverses its order **in place**. It is forbidden to create another list, use slicing, or use `reverse` or `reversed`. Example: `['c', 'x', 'e', 'b', 'a']` becomes `['a', 'b', 'e', 'x', 'c']`.
 
+```pyexercise
+id: pp04-reverse-in-place
+```
+
 > [!success] Official answer
 > ```python
 > def reverse_list(lst):
@@ -215,6 +223,10 @@ print(letters)
 ### b. Sliding window of three strings (10 points)
 
 **Question.** Write a function that takes a list of strings and returns a **new** list in which every element is the concatenation of three adjacent strings. Assume the length is at least 3. `['a', 'b', 'c', 'd', 'e']` gives `['abc', 'bcd', 'cde']`.
+
+```pyexercise
+id: pp04-triples
+```
 
 > [!success] Official answer
 > ```python
@@ -299,6 +311,10 @@ print(mystery_function([1, 2, 2, 2, 3, 4, 5, 5, 20], 2))
 
 Trace table with columns `lo`, `mid`, `hi`; there is one table row per loop iteration.
 
+```pyexercise
+id: pp04-mystery-function
+```
+
 > [!success] Official answer
 > Description: *this is a version of binary search that returns the first occurrence of the value, if there are duplicates.*
 >
@@ -339,6 +355,10 @@ for i in range(1, 5):
     for k in range(2*i-1):
         print('*', end='')
     print('')
+```
+
+```pyexercise
+id: pp04-star-triangle
 ```
 
 > [!success] Official answer
@@ -405,6 +425,10 @@ for i in range(10):
 
 price = (4)_____________________________________________
 print("The estimated price of this listing is:", (5)____________________)
+```
+
+```pyexercise
+id: pp04-phil-dunphy-fill
 ```
 
 > [!success] Official answer
