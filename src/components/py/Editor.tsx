@@ -20,12 +20,16 @@ export default function Editor({ value, onChange, onRun, errorLine, autoFocus, r
   const [loaded, setLoaded] = useState(false);
   const cb = useRef({ onChange, onRun });
   cb.current = { onChange, onRun };
+  // Latest value, so an editor that finishes loading after a reset (e.g. a
+  // restored project) starts with the restored code, not the first render's.
+  const latest = useRef(value);
+  latest.current = value;
 
   useEffect(() => {
     let dead = false;
     import("../../lib/pyrun/cm").then(({ createEditor }) => {
       if (dead || !host.current) return;
-      ed.current = createEditor(host.current, value, {
+      ed.current = createEditor(host.current, latest.current, {
         onChange: (v) => cb.current.onChange?.(v),
         onRun: () => cb.current.onRun?.(),
       });

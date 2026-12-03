@@ -313,10 +313,38 @@ def _lookup(name, frame_globals, frame_locals):
     return getattr(builtins, name, None)
 
 
+_PLAIN_SCALARS = (int, float, complex, bool, str, bytes, type(None))
+
+
+def _plain(value, budget=None):
+    """True when operating on value can't run user code (built-in data only),
+    so re-evaluating an expression over it has no side effects."""
+    if budget is None:
+        budget = [2000]
+    budget[0] -= 1
+    if budget[0] < 0:
+        return False
+    t = type(value)
+    if t in _PLAIN_SCALARS or t is range:
+        return True
+    if t in (list, tuple, set, frozenset):
+        return all(_plain(v, budget) for v in value)
+    if t is dict:
+        return all(_plain(k, budget) and _plain(v, budget) for k, v in value.items())
+    return False
+
+
 def _is_safe(expr, frame_globals, frame_locals):
     for node in ast.walk(expr):
         if not isinstance(node, _SAFE_NODES):
             return False
+        if isinstance(node, ast.Name) and not _is_call_target(expr, node):
+            try:
+                value = _lookup(node.id, frame_globals, frame_locals)
+            except BaseException:  # noqa: BLE001
+                return False
+            if not _plain(value):
+                return False
         if isinstance(node, ast.Call):
             func = node.func
             if isinstance(func, ast.Name):
@@ -337,6 +365,10 @@ def _is_safe(expr, frame_globals, frame_locals):
             else:
                 return False
     return True
+
+
+def _is_call_target(expr, name):
+    return any(isinstance(n, ast.Call) and n.func is name for n in ast.walk(expr))
 
 
 def _display(value):

@@ -90,9 +90,13 @@ interface Pending {
 
 const TIMEOUT_MS = 12_000;
 
+class StoppedWhileLoading extends Error {}
+
 class PyRuntime {
   private worker: Worker | null = null;
   private ready: Promise<void> | null = null;
+  /** Rejects a load still in progress, so Stop during start-up frees the queue. */
+  private abortLoad: ((e: Error) => void) | null = null;
   private nextId = 1;
   private current: Pending | null = null;
   private queue: Promise<unknown> = Promise.resolve();
@@ -120,15 +124,17 @@ class PyRuntime {
     const worker = new Worker(new URL("./py.worker.ts", import.meta.url), { type: "module" });
     this.worker = worker;
     this.ready = new Promise<void>((resolve, reject) => {
+      this.abortLoad = reject;
       worker.addEventListener("message", (e: MessageEvent) => {
         const msg = e.data;
         if (msg.type === "ready") {
+          this.abortLoad = null;
           this.setState("ready");
           resolve();
         } else if (msg.type === "fatal") {
           this.setState("failed");
-          this.reset();
           reject(new Error(msg.message));
+          this.reset();
         } else if (this.current && msg.id === this.current.id) {
           if (msg.type === "out") this.current.onOut?.(msg.text);
           else if (msg.type === "status") this.current.onStatus?.(msg.text);
@@ -143,14 +149,17 @@ class PyRuntime {
       });
       worker.addEventListener("error", (e) => {
         this.setState("failed");
-        this.reset();
         reject(new Error(e.message || "Python failed to start"));
+        this.reset();
       });
     });
     return this.ready;
   }
 
   private reset() {
+    const abort = this.abortLoad;
+    this.abortLoad = null;
+    abort?.(new StoppedWhileLoading());
     this.worker?.terminate();
     this.worker = null;
     this.ready = null;
@@ -173,6 +182,7 @@ class PyRuntime {
       try {
         await this.ensure();
       } catch (e) {
+        if (e instanceof StoppedWhileLoading) return { ok: false, stdout: "", results: [], stopped: "user" } as T;
         return {
           ok: false,
           stdout: "",
