@@ -2,6 +2,7 @@
 import Layout from "../../../../components/Layout.astro";
 import HoverPreview from "../../../../components/HoverPreview.astro";
 import GraphMounter from "../../../../components/GraphMounter.astro";
+import PyRunner from "../../../../components/PyRunner.astro";
 import BacklinkList from "../../../../components/BacklinkList.astro";
 import { getCollection, getEntry } from "astro:content";
 import { computeBacklinks } from "../../../../lib/backlinks";
@@ -66,6 +67,7 @@ const subject = (await getCollection("subjects", (s) => s.data.slug === subjectS
     <div class="mt-3"><BacklinkList subject={subjectSlug} entries={entries} /></div>
   </section>
   <GraphMounter />
+  <PyRunner subject={subjectSlug} />
   <HoverPreview subject={subjectSlug} />
 </Layout>
 

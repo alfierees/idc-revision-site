@@ -2,6 +2,7 @@
 import Layout from "../../../../components/Layout.astro";
 import HoverPreview from "../../../../components/HoverPreview.astro";
 import GraphMounter from "../../../../components/GraphMounter.astro";
+import PyRunner from "../../../../components/PyRunner.astro";
 import { getCollection, getEntry } from "astro:content";
 import { renderMarkdownString } from "../../../../lib/render-markdown-string";
 import { buildLinkMap } from "../../../../lib/known-links";
@@ -34,6 +35,7 @@ const subject = (await getCollection("subjects", (s) => s.data.slug === subjectS
     <div class="recipe-body mt-6 text-base text-ink" set:html={html} />
   </article>
   <GraphMounter />
+  <PyRunner subject={subjectSlug} />
   <HoverPreview subject={subjectSlug} />
 </Layout>
 

@@ -256,7 +256,7 @@ export function rehypePaint() {
         const lang = langOf(code);
         // Leave mermaid and graph blocks intact — their classes are the mount
         // points for client-side rendering (Mermaid.astro / GraphMounter.astro).
-        if (lang === "mermaid" || lang === "graph") return;
+        if (lang === "mermaid" || lang === "graph" || lang === "pyexercise") return;
         if (lang) {
           parent.children[index] = buildCodeblock(lang, code);
         } else {

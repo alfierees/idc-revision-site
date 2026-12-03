@@ -57,6 +57,10 @@ in_scope: true
 > Write a function that accepts a list of real numbers and returns the second smallest number. The list length n is greater than 2. Do not sort the list. A solution that makes one pass over the list and does not modify it receives maximum credit. An alternative correct solution receives only 7 points.
 > For example: [8, 3, 5, 1, 4, 7] -> 3; [3, 5, 2, 2] -> 2.
 
+```pyexercise
+id: pp06-second-smallest
+```
+
 **Idea.** Keep two variables while scanning: the smallest value seen so far and the second smallest. Start them from the first two items (ordered correctly). For every further item, either it is a new minimum (the old minimum becomes the second), or it falls between the two (it becomes the second).
 
 ```python
@@ -173,6 +177,10 @@ else:
 
 ## Q2 — Four Summers hotel (30 pts)
 
+```pyexercise
+id: pp06-hotel-nights
+```
+
 ### a. Number of nights (13 pts)
 
 > Write a function that accepts a string check_in (arrival date) and check_out (departure date) and returns the number of nights between them. Every date is written day/month; assume 12 months, 30 days in every month, and both dates in the same year. Check validity (format is correct; day and month must be positive integers not greater than 30, and departure must be later than arrival). If not valid return -1.
@@ -270,6 +278,10 @@ Dear Kate Winslet, your 10 night stay will cost 4000.0 USD.
 
 > Fill in the table columns and record the output as it will appear on the console.
 
+```pyexercise
+id: pp06-nested-loops-trace
+```
+
 ```python
 lst1 = [2, 1, 4]
 lst2 = [1, 0.5]
@@ -326,6 +338,10 @@ $$
 ## Q4 — Trace a selection sort (15 pts)
 
 > Run the following code on the given input, fill the table with the values of the variables as they are calculated and record the output in the bottom row of the table.
+
+```pyexercise
+id: pp06-selection-sort-trace
+```
 
 ```python
 def unknown_func(lst):
@@ -393,6 +409,10 @@ print(lst)
 ## Q5 — Code completion: law school application (10 pts)
 
 > Elle Woods is trying to be accepted to a law degree at Harvard. She enters her first-degree GPA, her LSAT grade and the number of recommendation letters. She entered several grades into a list of lists such that grades[i][0] is the grade in course i and grades[i][1] is the number of credits of course i. Fill in the blank at all places marked (1) to (5).
+
+```pyexercise
+id: pp06-law-school-fill
+```
 
 ```python
 def calc_gpa(grades):
