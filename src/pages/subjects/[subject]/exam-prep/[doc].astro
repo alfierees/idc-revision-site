@@ -3,6 +3,7 @@ import Layout from "../../../../components/Layout.astro";
 import HoverPreview from "../../../../components/HoverPreview.astro";
 import ExamPrepSidebar from "../../../../components/ExamPrepSidebar.astro";
 import GraphMounter from "../../../../components/GraphMounter.astro";
+import PyRunner from "../../../../components/PyRunner.astro";
 import Mermaid from "../../../../components/Mermaid.astro";
 import { getCollection, getEntry } from "astro:content";
 import { stripNoteMeta } from "../../../../lib/strip-note-meta";
@@ -129,6 +130,7 @@ const subject = (await getCollection("subjects", (s) => s.data.slug === subjectS
   )}
   <Mermaid />
   <GraphMounter />
+  <PyRunner subject={subjectSlug} />
   <HoverPreview subject={subjectSlug} />
 </Layout>
 

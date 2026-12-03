@@ -10,12 +10,13 @@ import HeaderAccount from "./account/HeaderAccount";
 import SignInNudge from "./account/SignInNudge";
 import { PROGRESS_UI_ENABLED } from "../lib/progress/flags";
 import { activeSection, visibleSections } from "../lib/nav";
+import { hasPython } from "../lib/pyrun/subjects";
 
 interface Props {
   title?: string;
   /** Subject slug — when set, the header shows the subject switcher + section tabs. */
   subject?: string;
-  active?: "lectures" | "dictionary" | "recipes" | "problem-sets" | "past-papers" | "exam-prep";
+  active?: "lectures" | "dictionary" | "recipes" | "problem-sets" | "past-papers" | "exam-prep" | "practice";
   /** Show the sidebar collapse toggle (pages with a #content-grid rail). */
   hasSidebar?: boolean;
   /** Item pages (lecture, problem set, past paper): the title recorded for "Continue where you left off". */
@@ -33,13 +34,15 @@ const currentGroup = current
   ? groupBySemester(subjects).find((g) => g.semester.year === current.year && g.semester.semester === current.semester)
   : undefined;
 
-const tabs = [
+const tabs: { id: string; label: string }[] = [
   { id: "lectures",     label: "Lectures" },
   { id: "dictionary",   label: "Dictionary" },
   { id: "exam-prep",    label: "Exam Prep" },
   { id: "problem-sets", label: "Problem Sets" },
   { id: "past-papers",  label: "Past Papers" },
-] as const;
+];
+// Courses with runnable Python get a Practice section (exercises, scratchpad, projects).
+if (hasPython(subject)) tabs.splice(1, 0, { id: "practice", label: "Practice" });
 const section = active ?? "dictionary";
 ---
 <html lang="en">
@@ -109,7 +112,7 @@ const section = active ?? "dictionary";
                   <p class="subject-pop-label">{currentGroup ? currentGroup.semester.label : "Switch course"}</p>
                   {(currentGroup?.live ?? []).map((s) => (
                     <a
-                      href={`/subjects/${s.slug}/${section}`}
+                      href={`/subjects/${s.slug}/${section === "practice" && !hasPython(s.slug) ? "lectures" : section}`}
                       class={`subject-opt ${s.slug === subject ? "current" : ""}`}
                       role="menuitem"
                       aria-current={s.slug === subject ? "page" : undefined}

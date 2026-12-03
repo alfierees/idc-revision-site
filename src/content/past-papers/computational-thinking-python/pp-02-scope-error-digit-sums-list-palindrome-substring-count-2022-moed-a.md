@@ -70,6 +70,10 @@ print(do_something(num))
 
 Output: ______   Explanation: ______
 
+```pyexercise
+id: pp02-scope-predict
+```
+
 > [!success] Official answer
 > **Output:** the program crashes.
 > **Explanation (translated):** the variable `num` is used before it is defined; it exists only inside the function.
@@ -108,6 +112,10 @@ print(odd_even_diff(222222111111))
 ```
 
 **Check by hand.** For `1234567890` the odd digits are 1, 3, 5, 7, 9 (sum 25) and the even digits are 2, 4, 6, 8, 0 (sum 20), so the difference is 5. For `222222111111` the even digits sum to 12 and the odd digits to 6, so the absolute difference is 6.
+
+```pyexercise
+id: pp02-odd-even-diff
+```
 
 ### Official solution, detailed
 
@@ -172,6 +180,10 @@ True
 True
 ```
 
+```pyexercise
+id: pp02-list-palindrome
+```
+
 ### Official solution 1, comparing mirrored positions
 
 ```python
@@ -230,6 +242,10 @@ print(count_most_three_substring('aaaaabbb'))
 > The paper shows the outputs with quotes, as in an interactive session. A real `print(...)` of a string shows no quotes: `abc` and `aaa`. The quotes mean "this is a string".
 
 **Reading the second example.** In `aaaaabbb` the substring `aaa` appears 3 times (starting at positions 0, 1 and 2), more than `aab`, `abb` or `bbb`, so the answer is `aaa`. Note that these occurrences **overlap**: this matters below.
+
+```pyexercise
+id: pp02-most-common-substring
+```
 
 ### Official solution without knowing the string `count` method
 

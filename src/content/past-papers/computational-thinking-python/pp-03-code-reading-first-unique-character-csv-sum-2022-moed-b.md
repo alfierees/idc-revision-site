@@ -78,6 +78,10 @@ for i in lst:
     print(lst[i%2],end=",")
 ```
 
+```pyexercise
+id: pp03-modulo-index-predict
+```
+
 > [!success] Official answer
 > ```text
 > 2,1,2,1,2,1,2,1,2,1,
@@ -112,6 +116,10 @@ def function(L2):
 L3 = [1,2,3,4]
 L4 = function(L3)
 print(L3)
+```
+
+```pyexercise
+id: pp03-slice-copy-predict
 ```
 
 > [!success] Official answer
@@ -155,6 +163,10 @@ Examples from the paper:
 D
 >>> print(first_unique_char("ADAEBBCBCDDE"))
 None
+```
+
+```pyexercise
+id: pp03-first-unique-char
 ```
 
 > [!success] Official answer
@@ -216,6 +228,10 @@ Example run:
 ```
 
 Explanation (from the paper): the last number in line 1 is 4, in line 2 it is 4, in line 3 it is 5, and in line 4 it is 1. So the function returns 14, the sum of these numbers.
+
+```pyexercise
+id: pp03-sum-of-lasts
+```
 
 > [!success] Official answer
 > ```python
