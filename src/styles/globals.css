@@ -69,6 +69,13 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  /* No programming ligatures in code: students must see and type `>=`, `<=`,
+     `<>` and `|>` exactly as written, not as single ≥ ≤ ≠ ▷ glyphs. */
+  code, pre, kbd, samp {
+    font-feature-settings: "kern", "liga" 0, "calt" 0;
+    font-variant-ligatures: none;
+  }
+  :not(pre) > code { overflow-wrap: break-word; }
   h1, h2, h3 {
     font-family: var(--font-display);
     font-feature-settings: "ss01", "kern", "liga";
@@ -390,6 +397,8 @@
     color: color-mix(in srgb, var(--color-accent-2) 88%, var(--color-ink));
     padding: 0.12em 0.38em;
     border-radius: 5px;
+    /* long formulas (=XLOOKUP(J2,$F$217:…)) have no spaces: let them wrap on phones */
+    overflow-wrap: break-word;
   }
 
   /* display math — framed equation slab (renderer wraps .katex-display) */
@@ -1571,3 +1580,36 @@ html.rail-locked { overflow: hidden; }
   .list-meta { margin-top: 0.3rem; font-family: var(--font-ui); font-size: 0.85rem; color: var(--color-ink-muted); }
   a.list-card:hover .list-title { color: var(--color-accent-ink); }
 }
+
+/* site footer: pinned to the bottom of short pages (body is a flex column and
+   .site-main grows); the extra mobile padding keeps it clear of the fixed bottom nav */
+body { display: flex; flex-direction: column; }
+.site-main { flex: 1 0 auto; width: 100%; }
+.site-footer {
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.site-footer-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+}
+.site-footer-note { margin: 0; max-width: 34rem; }
+.site-footer-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; }
+.site-footer a { color: var(--color-ink-muted); text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }
+.site-footer a:hover { color: var(--color-accent-ink); text-decoration-color: currentColor; }
+@media (max-width: 640px) {
+  .site-main { padding-bottom: 1.5rem; }
+  .site-footer-inner { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .site-footer-links { gap: 0 1.25rem; }
+  .site-footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { JSX } from "preact";
+import { track } from "../lib/analytics/track";
 import { readStatus, writeStatus, statusKey, EXAM_RESET_EVENT } from "../lib/status";
 
 interface Option {
@@ -12,7 +13,7 @@ interface Option {
 interface Props {
   subject: string;
   /** Progress bucket the status is recorded under (default "past-paper"). */
-  kind?: "problem-set" | "past-paper";
+  kind?: "problem-set" | "past-paper" | "exam-prep";
   refSlug: string;
   questionId: string;
   options: Option[];
@@ -29,6 +30,10 @@ function Html({ html, ...rest }: { html: string } & JSX.HTMLAttributes<HTMLDivEl
   }, [html]);
   return <div ref={ref} {...rest} />;
 }
+
+// Questions already counted as answered during this page view, so "Try again" and re-answering
+// do not inflate the mcq_answered count.
+const answeredThisPageView = new Set<string>();
 
 // Interactive multiple-choice block: commit-then-reveal-all. The first click
 // locks the user's answer and reveals every option's verdict + per-option
@@ -65,6 +70,10 @@ export default function McQuestion({ subject, kind = "past-paper", refSlug, ques
     setPicked(label);
     localStorage.setItem(pickK, label);
     const correct = options.find((o) => o.label === label)?.correct ?? false;
+    if (!answeredThisPageView.has(pickK)) {
+      answeredThisPageView.add(pickK);
+      track("mcq_answered", { course: subject, item: refSlug, question: questionId, correct });
+    }
     // Don't clobber a manual "skipped"; otherwise reflect the attempt.
     if (readStatus(statusK) !== "skipped") writeStatus(statusK, correct ? "done" : "wrong");
   };

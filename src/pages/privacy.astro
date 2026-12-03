@@ -1,42 +1,63 @@
 ---
 import Layout from "../components/Layout.astro";
 ---
-<Layout title="Your data · IDC Revision">
-  <article class="progress-page privacy reading">
-    <h1 class="page-title">Your data</h1>
-    <p class="privacy-lede">A plain-language note on what this site keeps, where, and what you can do about it.</p>
+<Layout title="Privacy and content · IDC Revision">
+  <section class="reading">
+    <h1 class="page-title">Privacy and content</h1>
+    <div class="prose-card">
+      <h2>About the content</h2>
+      <p>This is an unofficial, free revision site that I built for myself and my classmates. It is not made, checked or endorsed by Reichman University or by any lecturer.</p>
+      <ul>
+        <li><strong>Written with AI.</strong> The notes, questions and worked answers were generated with AI, using the course lectures and materials as sources. They can contain mistakes, gaps or explanations that differ from how a topic was taught.</li>
+        <li><strong>Check before you rely on it.</strong> Treat it as a study aid, not as the official material. If anything here disagrees with your lectures, slides or lecturer, go with them. I can't guarantee that any of it is correct or complete, and I'm not responsible for marks, grades or decisions based on it.</li>
+        <li><strong>Removal on request.</strong> If you teach one of these courses and want any material changed or taken down, email me at <a href="mailto:alfiejrees1@gmail.com?subject=IDC%20Revision%20content">alfiejrees1@gmail.com</a> and I will remove it.</li>
+      </ul>
 
-    <h2>Without an account</h2>
-    <p>
-      Everything you tick, the lectures you mark as read and your semester stay in your browser on this device.
-      None of it is sent anywhere. Clearing your browser's site data removes it.
-    </p>
+      <h2>How the site is used</h2>
+      <p>Here is what the site records about visits, whether or not you sign in.</p>
+      <ul>
+        <li><strong>Analytics.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
+        <li><strong>No analytics cookies.</strong> Nothing is stored on your device for analytics. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address. Analytics never knows who you are, even when you're signed in.</li>
+        <li><strong>What you type.</strong> It never records what you type, what you click or your screen. No session recordings, no surveys.</li>
+        <li><strong>Visit counts.</strong> Vercel Web Analytics, run by the site's host, also counts visits in a similar cookieless way.</li>
+      </ul>
 
-    <h2>With an account</h2>
-    <p>Signing in saves the following to your account, so it follows you between devices:</p>
-    <ul>
-      <li>your email address and name, from your sign-in;</li>
-      <li>each tick and lecture read, with when you made it (including a history of changes);</li>
-      <li>the days you revised, the badges you earned and the last page you opened in each course.</li>
-    </ul>
-    <p>
-      Sign-in is handled by <a href="https://clerk.com" rel="noopener">Clerk</a>, which sets the cookies needed to keep
-      you signed in (<a href="https://clerk.com/legal/privacy" rel="noopener">Clerk's privacy policy</a>). Your progress
-      is stored in a Postgres database hosted by <a href="https://neon.com" rel="noopener">Neon</a> in Frankfurt.
-    </p>
+      <h2>Your progress</h2>
+      <p><strong>Without an account,</strong> everything you tick, the lectures you mark as read and your semester are saved only in your browser on this device. No copy of them is kept anywhere else. Clearing this site's data removes them.</p>
+      <p><strong>With an account,</strong> signing in saves the following to your account, so it follows you between devices:</p>
+      <ul>
+        <li>your email address and name, from your sign-in;</li>
+        <li>each tick and lecture read, with when you made it (including a history of changes);</li>
+        <li>the days you revised, the badges you earned and the last page you opened in each course.</li>
+      </ul>
+      <p>Sign-in is handled by <a href="https://clerk.com" rel="noopener">Clerk</a>, which sets the cookies needed to keep you signed in (<a href="https://clerk.com/legal/privacy" rel="noopener">Clerk's privacy policy</a>). Your progress is stored in a Postgres database hosted by <a href="https://neon.com" rel="noopener">Neon</a> in Frankfurt.</p>
 
-    <h2>Who can see it</h2>
-    <p>
-      Only you. The site's maintainer sees course-wide totals, such as how many students got a question wrong,
-      and only for groups of five or more students, so no one's individual activity can be picked out.
-      Page visits are counted with Vercel's cookie-free analytics.
-    </p>
+      <h2>Who can see it</h2>
+      <p>Only you can see your own progress. I see course-wide totals, such as how many students got a question wrong, and only for groups of five or more students, so no one's individual activity can be picked out. I never see who anyone is.</p>
 
-    <h2>What you can do</h2>
-    <ul>
-      <li><strong>Download your data</strong> from the You page, as one file.</li>
-      <li><strong>Sign out</strong> to remove your progress from a device. It stays in your account.</li>
-      <li><strong>Delete your account</strong> from the You page. Your account and all its progress are removed straight away.</li>
-    </ul>
-  </article>
+      <h2>What you can do</h2>
+      <ul>
+        <li><strong>Download your data</strong> from the You page, as one file.</li>
+        <li><strong>Sign out</strong> to remove your progress from a device. It stays in your account.</li>
+        <li><strong>Delete your account</strong> from the You page. Your account and all its progress are removed straight away.</li>
+      </ul>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 2.15rem;
+    line-height: 1.12;
+    font-variation-settings: "opsz" 96, "wght" 500;
+    margin-bottom: 1.2rem;
+  }
+  .prose-card h2 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+    font-variation-settings: "opsz" 48, "wght" 520;
+    margin-top: 2.2rem;
+  }
+  .prose-card h2:first-child { margin-top: 0; }
+</style>

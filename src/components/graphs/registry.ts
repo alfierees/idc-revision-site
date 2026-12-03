@@ -1,6 +1,10 @@
 import type { ComponentType } from "preact";
 import TwoPartTariff from "./TwoPartTariff";
 import MonopolyCsDwl from "./MonopolyCsDwl";
+import LinearMarketTax from "./LinearMarketTax";
+import StatsNormalArea from "./StatsNormalArea";
+import StatsCltAverage from "./StatsCltAverage";
+import StatsDiscreteDist from "./StatsDiscreteDist";
 import PriceDiscrimination3rd from "./PriceDiscrimination3rd";
 import OligopolyStructures from "./OligopolyStructures";
 import CournotReaction from "./CournotReaction";
@@ -69,6 +73,27 @@ import SeparateTariffs from "./SeparateTariffs";
 import TariffPriceVsA from "./TariffPriceVsA";
 
 // maths B explainers
+// micro II (welfare and general equilibrium) explainers
+import MicroIIPriceControl from "./MicroIIPriceControl";
+import MicroIIEdgeworth from "./MicroIIEdgeworth";
+import MicroIIPpf from "./MicroIIPpf";
+import MicroIIPublicGood from "./MicroIIPublicGood";
+// intro econometrics explainers
+import EconTTest from "./EconTTest";
+import EconX2Models from "./EconX2Models";
+import EconHeteroskedasticity from "./EconHeteroskedasticity";
+// macro II explainers
+import MacroIIIsLm from "./MacroIIIsLm";
+import MacroIIMundellFleming from "./MacroIIMundellFleming";
+import MacroIIAdAs from "./MacroIIAdAs";
+// databases & SQL explainers
+import SqlJoins from "./SqlJoins";
+import SqlGroupBy from "./SqlGroupBy";
+// legal & tax explainers
+import LegalCapTable from "./LegalCapTable";
+import LegalEsopTimeline from "./LegalEsopTimeline";
+// data science explainers
+import DsPrecisionRecall from "./DsPrecisionRecall";
 import MathsBGlobalExtrema from "./MathsBGlobalExtrema";
 import MathsBFenceOptimum from "./MathsBFenceOptimum";
 import MathsBLogInverse from "./MathsBLogInverse";
@@ -99,10 +124,21 @@ import CalcConcavity from "./CalcConcavity";
 import CalcOptimisation from "./CalcOptimisation";
 import CalcRiemann from "./CalcRiemann";
 import CalcAccumulation from "./CalcAccumulation";
+import CalcInvestigation from "./CalcInvestigation";
+// micro I (consumer theory) explainers
+import ConsumerChoice from "./ConsumerChoice";
+import StatsPowerTest from "./StatsPowerTest";
+import MacroKCheck from "./MacroKCheck";
+import FinanceNpvProfile from "./FinanceNpvProfile";
+import MathsBFunctionStudy from "./MathsBFunctionStudy";
 
 export const GRAPHS: Record<string, ComponentType<any>> = {
   "two-part-tariff": TwoPartTariff,
   "monopoly-cs-dwl": MonopolyCsDwl,
+  "linear-market-tax": LinearMarketTax,
+  "stats-normal-area": StatsNormalArea,
+  "stats-clt-average": StatsCltAverage,
+  "stats-discrete-dist": StatsDiscreteDist,
   "price-discrimination-3rd": PriceDiscrimination3rd,
   "oligopoly-structures": OligopolyStructures,
   "cournot-reaction": CournotReaction,
@@ -186,6 +222,31 @@ export const GRAPHS: Record<string, ComponentType<any>> = {
   "calc-optimisation": CalcOptimisation,
   "calc-riemann": CalcRiemann,
   "calc-accumulation": CalcAccumulation,
+  "calc-investigation": CalcInvestigation,
+  // micro I (consumer theory) explainers
+  "consumer-choice": ConsumerChoice,
+  "stats-power": StatsPowerTest,
+  "macro-k-check": MacroKCheck,
+  "finance-npv-profile": FinanceNpvProfile,
+  "mathsb-function-study": MathsBFunctionStudy,
+  // micro II explainers
+  "microii-price-control": MicroIIPriceControl,
+  "microii-edgeworth": MicroIIEdgeworth,
+  "microii-ppf": MicroIIPpf,
+  "microii-public-good": MicroIIPublicGood,
+  // intro econometrics explainers
+  "econ-t-test": EconTTest,
+  "econ-x2-models": EconX2Models,
+  "econ-heteroskedasticity": EconHeteroskedasticity,
+  // macro II explainers
+  "macroii-islm": MacroIIIsLm,
+  "macroii-mundell-fleming": MacroIIMundellFleming,
+  "macroii-adas": MacroIIAdAs,
+  "sql-joins": SqlJoins,
+  "sql-group-by": SqlGroupBy,
+  "legal-cap-table": LegalCapTable,
+  "legal-esop-timeline": LegalEsopTimeline,
+  "ds-precision-recall": DsPrecisionRecall,
   // maths B explainers
   "mathsb-global-extrema": MathsBGlobalExtrema,
   "mathsb-fence-optimum": MathsBFenceOptimum,
