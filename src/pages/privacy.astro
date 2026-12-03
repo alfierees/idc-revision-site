@@ -1,11 +1,20 @@
 ---
 import Layout from "../components/Layout.astro";
 ---
-<Layout title="Privacy · IDC Revision">
+<Layout title="Privacy and content · IDC Revision">
   <section class="reading">
-    <h1 class="page-title">Privacy</h1>
+    <h1 class="page-title">Privacy and content</h1>
     <div class="prose-card">
-      <p>This is a free revision site I built for myself and my classmates. Here is what it does and does not keep.</p>
+      <h2>About the content</h2>
+      <p>This is an unofficial, free revision site that I built for myself and my classmates. It is not made, checked or endorsed by Reichman University or by any lecturer.</p>
+      <ul>
+        <li><strong>Written with AI.</strong> The notes, questions and worked answers were generated with AI, using the course lectures and materials as sources. They can contain mistakes, gaps or explanations that differ from how a topic was taught.</li>
+        <li><strong>Check before you rely on it.</strong> Treat it as a study aid, not as the official material. If anything here disagrees with your lectures, slides or lecturer, go with them. I can't guarantee that any of it is correct or complete, and I'm not responsible for marks, grades or decisions based on it.</li>
+        <li><strong>Removal on request.</strong> If you teach one of these courses and want any material changed or taken down, email me at <a href="mailto:alfiejrees1@gmail.com?subject=IDC%20Revision%20content">alfiejrees1@gmail.com</a> and I will remove it.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>Here is what the site does and does not keep.</p>
       <ul>
         <li><strong>How the site is used.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
         <li><strong>No cookies.</strong> Nothing is stored on your device for analytics. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address.</li>
@@ -26,4 +35,11 @@ import Layout from "../components/Layout.astro";
     font-variation-settings: "opsz" 96, "wght" 500;
     margin-bottom: 1.2rem;
   }
+  .prose-card h2 {
+    font-size: 1.45rem;
+    line-height: 1.2;
+    font-variation-settings: "opsz" 48, "wght" 520;
+    margin-top: 2.2rem;
+  }
+  .prose-card h2:first-child { margin-top: 0; }
 </style>

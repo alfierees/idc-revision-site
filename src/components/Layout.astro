@@ -138,7 +138,16 @@ const section = active ?? "dictionary";
     <main class="site-main mx-auto max-w-6xl px-6 py-10">
       <slot />
     </main>
-    <footer class="site-footer"><a href="/privacy">Privacy</a></footer>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p class="site-footer-note">An unofficial, free revision site made by <a href="https://www.alfierees.com" target="_blank" rel="noopener">Alfie Rees</a>. Spotted a mistake or have an idea? I'd love to hear it.</p>
+        <nav class="site-footer-links" aria-label="Footer">
+          <a href="mailto:alfiejrees1@gmail.com?subject=IDC%20Revision%20feedback">Send a suggestion</a>
+          <a href="https://www.alfierees.com" target="_blank" rel="noopener">Portfolio</a>
+          <a href="/privacy">Privacy and content</a>
+        </nav>
+      </div>
+    </footer>
 
     <nav class="main-nav bottom-nav" aria-label="Main">
       {navSections.map((n) => (
