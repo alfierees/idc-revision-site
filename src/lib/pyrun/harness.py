@@ -8,7 +8,9 @@ The same file runs in two places:
 Every entry point takes and returns JSON strings so the JS side stays simple.
 """
 
+import ast
 import builtins
+import copy
 import io
 import json
 import linecache
@@ -255,6 +257,269 @@ def _vars(mapping, is_global):
     return rows
 
 
+# ------------------------------------------------------------------ step explanations
+#
+# For the step-through view: what each line does behind the scenes, worked out
+# with the real values (n % m == 0 -> 13 % 4 == 0 -> 1 == 0 -> False), and where
+# each loop pass starts, so the view can step a whole pass at a time.
+# Only side-effect-free expressions are evaluated; anything else just gets its
+# outcome, read from where the program went next.
+
+_SAFE_CALLS = {"len", "abs", "round", "int", "float", "str", "bool", "type", "ord", "chr", "divmod", "pow",
+               "min", "max", "sum", "sorted", "list", "tuple", "set", "range"}
+_CONSUMING_CALLS = {"min", "max", "sum", "sorted", "list", "tuple", "set"}
+_SAFE_STR_METHODS = {"isnumeric", "isdigit", "isalpha", "isalnum", "isupper", "islower", "isspace", "lower",
+                     "upper", "strip", "lstrip", "rstrip", "startswith", "endswith", "count", "find", "replace",
+                     "split", "join", "title", "capitalize"}
+_SAFE_NODES = (ast.BoolOp, ast.BinOp, ast.UnaryOp, ast.Compare, ast.Name, ast.Constant, ast.Subscript, ast.Slice,
+               ast.Tuple, ast.List, ast.IfExp, ast.Call, ast.Attribute, ast.keyword, ast.expr_context,
+               ast.operator, ast.boolop, ast.unaryop, ast.cmpop)
+_STAGE_MAX = 90
+
+
+class _SourceMap:
+    """Statements by line, loop headers and loop body line ranges for the traced code."""
+
+    def __init__(self, code):
+        self.code = code
+        self.stmts = {}
+        self.loops = {}
+        try:
+            tree = ast.parse(code)
+        except SyntaxError:
+            return
+        for node in ast.walk(tree):
+            if isinstance(node, ast.stmt) and node.lineno not in self.stmts:
+                self.stmts[node.lineno] = node
+            if isinstance(node, (ast.While, ast.For)) and node.body:
+                self.loops[node.lineno] = _body_range(node.body)
+
+    def in_loop_body(self, line):
+        return any(start <= line <= end for start, end in self.loops.values())
+
+    def source(self, node):
+        return ast.get_source_segment(self.code, node) or ast.unparse(node)
+
+
+def _body_range(body):
+    return (body[0].lineno, max(getattr(stmt, "end_lineno", stmt.lineno) or stmt.lineno for stmt in body))
+
+
+def _lookup(name, frame_globals, frame_locals):
+    if name in frame_locals:
+        return frame_locals[name]
+    if name in frame_globals:
+        return frame_globals[name]
+    return getattr(builtins, name, None)
+
+
+def _is_safe(expr, frame_globals, frame_locals):
+    for node in ast.walk(expr):
+        if not isinstance(node, _SAFE_NODES):
+            return False
+        if isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name):
+                if func.id not in _SAFE_CALLS or _lookup(func.id, frame_globals, frame_locals) is not getattr(builtins, func.id):
+                    return False
+                if func.id in _CONSUMING_CALLS:
+                    for arg in node.args:
+                        if isinstance(arg, ast.Name) and hasattr(_lookup(arg.id, frame_globals, frame_locals), "__next__"):
+                            return False
+                        if not isinstance(arg, (ast.Name, ast.Constant, ast.List, ast.Tuple)):
+                            return False
+            elif isinstance(func, ast.Attribute):
+                if func.attr not in _SAFE_STR_METHODS or not isinstance(func.value, (ast.Name, ast.Constant)):
+                    return False
+                owner = func.value.value if isinstance(func.value, ast.Constant) else _lookup(func.value.id, frame_globals, frame_locals)
+                if not isinstance(owner, str):
+                    return False
+            else:
+                return False
+    return True
+
+
+def _display(value):
+    text = _short(value, 30)
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value < 0:
+        text = f"({text})"
+    return text
+
+
+def _stages(expr, source_text, frame_globals, frame_locals):
+    """[source, with names replaced by values, ..., final value], one evaluation
+    level per stage. None when the expression isn't safe to evaluate."""
+    if not _is_safe(expr, frame_globals, frame_locals):
+        return None
+    heights = {}
+    values = {}
+    keep_as_is = set()
+    for node in ast.walk(expr):
+        if isinstance(node, ast.Call):
+            keep_as_is.add(id(node.func))
+
+    def children(node):
+        kids = []
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.keyword):
+                kids.append(child.value)
+            elif isinstance(child, ast.expr):
+                kids.append(child)
+        return kids
+
+    def measure(node):
+        kids = children(node)
+        heights[id(node)] = 0 if not kids else 1 + max(measure(kid) for kid in kids)
+        return heights[id(node)]
+
+    measure(expr)
+    for node in ast.walk(expr):
+        if isinstance(node, ast.expr) and id(node) not in keep_as_is and not isinstance(node, ast.Constant):
+            if isinstance(node, ast.Attribute) and id(node) in keep_as_is:
+                continue
+            try:
+                compiled = compile(ast.fix_missing_locations(ast.Expression(body=copy.deepcopy(node))), "<explain>", "eval")
+                values[id(node)] = eval(compiled, frame_globals, frame_locals)
+            except BaseException:  # noqa: BLE001
+                if node is expr:
+                    return None
+
+    def build(node, level):
+        if (isinstance(node, ast.expr) and id(node) in values and heights[id(node)] <= level):
+            return ast.Name(id=_display(values[id(node)]), ctx=ast.Load())
+        new_node = copy.copy(node)
+        for field, old in ast.iter_fields(node):
+            if isinstance(old, list):
+                setattr(new_node, field, [build(item, level) if isinstance(item, ast.AST) else item for item in old])
+            elif isinstance(old, ast.AST):
+                setattr(new_node, field, build(old, level))
+        return new_node
+
+    stages = [source_text]
+    for level in range(0, heights[id(expr)] + 1):
+        try:
+            text = ast.unparse(build(expr, level))
+        except BaseException:  # noqa: BLE001
+            continue
+        if text != stages[-1]:
+            stages.append(text)
+    final = _display(values[id(expr)])
+    if stages[-1] != final:
+        stages.append(final)
+    if len(stages) > 4:
+        stages = stages[:2] + stages[-1:]
+    if any(len(stage) > _STAGE_MAX for stage in stages):
+        stages = [source_text, final]
+    return stages
+
+
+def _explain_line(source_map, frame, line):
+    """What this line will do, worked out with the values it is about to use."""
+    node = source_map.stmts.get(line)
+    if node is None:
+        return None
+    frame_globals = frame.f_globals
+    frame_locals = dict(frame.f_locals)
+    if isinstance(node, (ast.While, ast.If)):
+        info = {"kind": "while" if isinstance(node, ast.While) else "if", "body": list(_body_range(node.body))}
+        if isinstance(node, ast.If) and node.orelse:
+            info["orelse"] = "elif" if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If) and source_map.code.splitlines()[node.orelse[0].lineno - 1].lstrip().startswith("elif") else "else"
+        stages = _stages(node.test, source_map.source(node.test), frame_globals, frame_locals)
+        if stages:
+            info["stages"] = stages
+        return info
+    if isinstance(node, ast.For):
+        targets = [n.id for n in ast.walk(node.target) if isinstance(n, ast.Name)]
+        return {"kind": "for", "body": list(_body_range(node.body)), "targets": targets}
+    if isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name):
+        name = node.target.id
+        combined = ast.BinOp(left=ast.Name(id=name, ctx=ast.Load()), op=node.op, right=node.value)
+        ast.copy_location(combined, node)
+        stages = _stages(combined, ast.unparse(combined), frame_globals, frame_locals)
+        if stages:
+            return {"kind": "assign", "stages": [source_map.source(node)] + [f"{name} = {stage}" for stage in stages[1:]]}
+        return None
+    if isinstance(node, ast.Assign) and all(isinstance(t, ast.Name) for t in node.targets):
+        if isinstance(node.value, ast.Constant):
+            return None
+        names = " = ".join(t.id for t in node.targets)
+        stages = _stages(node.value, source_map.source(node.value), frame_globals, frame_locals)
+        if stages and len(stages) > 1:
+            return {"kind": "assign", "stages": [source_map.source(node)] + [f"{names} = {stage}" for stage in stages[1:]]}
+        return None
+    if isinstance(node, ast.Break):
+        return {"kind": "note", "note": "break: leave the loop straight away"}
+    if isinstance(node, ast.Continue):
+        return {"kind": "note", "note": "continue: skip the rest of this pass and go back to the loop check"}
+    return None
+
+
+def _lines_text(start, end):
+    return f"line {start}" if start == end else f"lines {start} to {end}"
+
+
+def _finish_explanations(steps, source_map):
+    """Turn each condition into its outcome by looking at where the program went
+    next, number the passes of each loop, and drop the working fields."""
+    pass_counts = {}
+    for index, step in enumerate(steps):
+        info = step.pop("_explain", None)
+        depth = len(step["frames"])
+        if step["event"] == "line" and step["line"] is not None:
+            for key in list(pass_counts):
+                key_depth, header = key
+                start, end = source_map.loops.get(header, (0, -1))
+                if key_depth == depth and step["line"] != header and not (start <= step["line"] <= end):
+                    del pass_counts[key]
+        if not info:
+            continue
+        kind = info["kind"]
+        explain = {}
+        if "stages" in info:
+            explain["stages"] = info["stages"]
+        if kind in ("while", "if", "for"):
+            went_to = None
+            for later in steps[index + 1:]:
+                later_depth = len(later["frames"])
+                if later_depth > depth:
+                    continue
+                if later_depth == depth and later["event"] == "line":
+                    went_to = later
+                break
+            start, end = info["body"]
+            entered = went_to is not None and went_to["line"] is not None and start <= went_to["line"] <= end
+            if kind == "while":
+                prefix = "" if "stages" in info else ("The condition is True, " if entered else "The condition is False, ")
+                explain["note"] = prefix + ("so the loop body runs" if entered else "so the loop ends")
+                step["loop"] = "pass" if entered else "exit"
+            elif kind == "for":
+                if entered:
+                    targets = {var["name"]: var["value"] for var in went_to["frames"][-1]["vars"]}
+                    shown = ", ".join(f"{name} = {targets[name]}" for name in info["targets"] if name in targets)
+                    explain["note"] = f"takes the next value: {shown}" if shown else "takes the next value"
+                else:
+                    explain["note"] = "no values left, so the loop ends"
+                step["loop"] = "pass" if entered else "exit"
+            else:
+                prefix = "" if "stages" in info else ("The condition is True, " if entered else "The condition is False, ")
+                if entered:
+                    explain["note"] = prefix + f"so {_lines_text(start, end)} " + ("runs" if start == end else "run")
+                elif info.get("orelse") == "elif":
+                    explain["note"] = prefix + "so Python checks the elif"
+                elif info.get("orelse") == "else":
+                    explain["note"] = prefix + "so the else block runs"
+                else:
+                    explain["note"] = prefix + f"so {_lines_text(start, end)} " + ("is skipped" if start == end else "are skipped")
+            if step.get("loop") == "pass":
+                key = (depth, step["line"])
+                pass_counts[key] = pass_counts.get(key, 0) + 1
+                step["pass"] = pass_counts[key]
+        elif "note" in info:
+            explain["note"] = info["note"]
+        if explain:
+            step["explain"] = explain
+
+
 def trace(req_json):
     req = json.loads(req_json)
     code = req["code"]
@@ -263,6 +528,7 @@ def trace(req_json):
     steps = []
     before = set(sys.modules)
     _register_source(code)
+    source_map = _SourceMap(code)
 
     def snap(frame, event, arg):
         chain = []
@@ -282,6 +548,14 @@ def trace(req_json):
         step = {"line": frame.f_lineno, "event": event, "frames": frames, "out": out.size}
         if event == "return" and frame.f_code.co_name != "<module>":
             step["ret"] = _short(arg)
+        if event == "line":
+            # A new loop pass (or any line outside every loop) starts a group.
+            step["group"] = frame.f_lineno in source_map.loops or not any(
+                source_map.in_loop_body(f.f_lineno) for f in chain)
+            try:
+                step["_explain"] = _explain_line(source_map, frame, frame.f_lineno)
+            except BaseException:  # noqa: BLE001
+                step["_explain"] = None
         steps.append(step)
         if len(steps) >= STEP_LIMIT:
             raise StepLimit()
@@ -315,9 +589,11 @@ def trace(req_json):
     # The module frame's own "return" step adds nothing; show a final state.
     if steps and steps[-1]["event"] == "return" and len(steps[-1]["frames"]) == 1:
         steps.pop()
+    _finish_explanations(steps, source_map)
     steps.append({
         "line": None,
         "event": "end",
+        "group": True,
         "frames": [{"name": "Global", "vars": _vars(ns, True)}],
         "out": out.size,
     })

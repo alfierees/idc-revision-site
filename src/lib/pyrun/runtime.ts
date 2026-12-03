@@ -32,6 +32,14 @@ export interface TraceStep {
   frames: { name: string; vars: TraceVar[] }[];
   out: number;
   ret?: string;
+  /** Starts a new group: a loop pass, or a line outside every loop. */
+  group?: boolean;
+  /** On a loop header: whether the loop runs another pass or ends here. */
+  loop?: "pass" | "exit";
+  /** On a loop header that runs another pass: which pass (1, 2, ...). */
+  pass?: number;
+  /** What the line does, worked with real values: n % m == 0 → 13 % 4 == 0 → 1 == 0 → False. */
+  explain?: { stages?: string[]; note?: string };
 }
 export interface TraceResult extends RunResult {
   steps?: TraceStep[];
