@@ -198,6 +198,13 @@ questions:
 
       > [!warning] Exam trap — always compute both terms
       > Students reflexively apply the discount. Here the **cap ($16.00) beats the discount ($25.60)**, so the cap governs. Compute both and take whichever gives the investor **more shares** (the lower price).
+
+      **Try it:** step through this conversion, then change the terms and watch the cap table move.
+
+      ```graph
+      type: accounting-safe-cap-table
+      scenario: nimbus
+      ```
     related_terms:
       - safe
       - cap-table
