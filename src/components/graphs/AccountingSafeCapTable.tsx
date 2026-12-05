@@ -215,7 +215,7 @@ export default function AccountingSafeCapTable(props: { scenario?: string }): VN
       note={note}
       tex={stepTex(step, deal, narrow)}
       footnote={`Numbers from ${scenario.source}. The course's method: the round is priced on the shares before the SAFE converts, and the SAFE takes the lower of the cap and discount prices. Shares are whole shares, rounded down.`}
-      ariaLabel={`A cap table for ${scenario.founderLabel.toLowerCase()}, a SAFE investor and a new-round investor, with the round price and the SAFE's cap and discount prices above it.`}
+      ariaLabel={`Cap table, ${scenario.label}. ${rows.map((holder) => `${holder.label}: ${wholeNumber(holder.shares)} shares${showPercents ? `, ${percentText(holder.shares / totalShares)}` : ""}`).join("; ")}.${safeConverted ? ` SAFE converts at ${money(result.safePrice, 2)} (${result.winner === "tie" ? "cap and discount equal" : `the ${result.winner} wins`}).` : ""}`}
       top={<Toggle label="Worked example" active={scenario.key} onPick={pickScenario} options={SAFE_SCENARIOS.map((option) => ({ key: option.key, label: option.label }))} />}
       explore={
         <div class="graph-sliders">
