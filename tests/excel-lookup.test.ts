@@ -46,6 +46,14 @@ describe("exact lookups on the HA 7 apps table", () => {
     expect(vlookup("Linkedin", appTable, 4, false).value).toBe("#REF!");
   });
 
+  it("treats * and ? as wildcards in MATCH 0 and VLOOKUP FALSE, but not in XLOOKUP's exact match", () => {
+    expect(match("Face*", apps, 0).value).toBe(1);
+    expect(vlookup("?hazam", appTable, 3, false).value).toBe(3194357);
+    expect(xlookup("Face*", apps, profits).value).toBe("#N/A");
+    expect(match("Clash Royal~*", ["Clash Royal*", "Clash Royal"], 0).value).toBe(1);
+    expect(match("Apple Music", apps, 0).value).toBe(9);
+  });
+
   it("never matches text against a number (the final assignment Q4 trap)", () => {
     expect(xlookup("5", [1, 3, 5, 7], ["a", "b", "c", "d"]).value).toBe("#N/A");
     expect(xlookup(5, [1, 3, 5, 7], ["a", "b", "c", "d"]).value).toBe("c");

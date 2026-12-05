@@ -25,7 +25,7 @@ function ResultCard(props: { name: string; formula: string; result: LookupResult
     <div class={`xl-card${failed ? " xl-card-error" : ""}`}>
       <div class="xl-card-name">{props.name}</div>
       <code class="xl-formula">{props.formula}</code>
-      <div class="xl-result" aria-live="polite">{show(props.result)}</div>
+      <div class="xl-result">{show(props.result)}</div>
       <p class="xl-why">{props.why}</p>
     </div>
   );
@@ -74,15 +74,19 @@ function ExactExplorer(): VNode {
   const sheetRow = position === null ? null : HA7_APPS_FIRST_ROW + position - 1;
   const typed = quoted(lookupValue);
   const closeMatch = position === null ? apps.find((app) => app.trim().toLowerCase() === lookupValue.trim().toLowerCase()) : undefined;
-  const notFoundReason = lookupValue.trim() === ""
+  const notFoundReason = lookupValue === ""
     ? "H2 is empty, so there is nothing to find."
     : closeMatch
       ? `${typed} is not ${quoted(closeMatch)}: Excel ignores capitals but not spaces.`
       : `${typed} is not anywhere in ${range("B")}.`;
 
+  // MATCH 0 and VLOOKUP FALSE read * and ? as wildcards; XLOOKUP's exact match doesn't.
+  const usedWildcard = position !== null && xlookupResult.position === null;
   const note = position === null
-    ? `#N/A everywhere a lookup fails. ${notFoundReason}`
-    : lookupValue !== apps[position - 1]
+    ? `Not found, so each lookup fails. ${notFoundReason}`
+    : usedWildcard
+      ? `${typed} has a wildcard. VLOOKUP and MATCH read * and ? as a pattern and find ${apps[position - 1]} in row ${sheetRow}; XLOOKUP looks for those exact characters.`
+      : lookupValue !== apps[position - 1]
       ? `${typed} still finds ${apps[position - 1]} in row ${sheetRow}: lookups ignore capitals.`
       : returnKey === "division"
         ? `${lookupValue} is in row ${sheetRow}. XLOOKUP and INDEX/MATCH return ${show(returnValues[position - 1])}, but VLOOKUP can't reach a column to the left of the key.`
@@ -95,10 +99,12 @@ function ExactExplorer(): VNode {
     ? `VLOOKUP always searches the first column of its table. To reach Division (column A) the table has to start at A, so it searches the division names for ${typed} and finds nothing. VLOOKUP can't look left; use XLOOKUP or INDEX/MATCH.`
     : position === null
       ? `Searches the first column, B, for ${typed}. Not there, so #N/A. VLOOKUP has no if_not_found: wrap it in IFERROR to hide the error.`
-      : `Searches the first column, B, and finds it in position ${position}. Column ${returnColumn.vlookupIndex} of B:D, counted by hand, is ${returnColumn.letter}. FALSE means exact match.`;
+      : `Searches the first column, B, and finds it in position ${position}. Column ${returnColumn.vlookupIndex} of B:D, counted by hand, is ${returnColumn.letter}. FALSE means exact match${usedWildcard ? ", but * and ? still work as wildcards" : ""}.`;
 
   const xlookupFormula = `=XLOOKUP(H2,${range("B")},${range(returnColumn.letter)}${withIfNotFound ? `,"not found"` : ""})`;
-  const xlookupWhy = position === null
+  const xlookupWhy = usedWildcard
+    ? `Exact match (the default) treats * and ? as ordinary characters, and no app is called ${typed}. Match mode 2 would use them as wildcards.${withIfNotFound ? " It shows the if_not_found text." : ""}`
+    : xlookupResult.position === null
     ? withIfNotFound
       ? `Not found in ${range("B")}, so it shows the if_not_found text instead of #N/A.`
       : `Not found in ${range("B")}. With no if_not_found argument the cell shows #N/A; add one to show your own text.`
@@ -107,7 +113,7 @@ function ExactExplorer(): VNode {
   const indexFormula = `=INDEX(${range(returnColumn.letter)},MATCH(H2,${range("B")},0))`;
   const indexWhy = position === null
     ? `MATCH(H2,${range("B")},0) is #N/A, and INDEX passes the error on. Wrap it in IFERROR to show something else.`
-    : `MATCH gives position ${position}. INDEX reads position ${position} of ${range(returnColumn.letter)}. The 0 makes MATCH exact; without it MATCH assumes a sorted list.`;
+    : `MATCH gives position ${position}. INDEX reads position ${position} of ${range(returnColumn.letter)}. The 0 makes MATCH exact${usedWildcard ? " (* and ? still act as wildcards)" : ""}; without it MATCH assumes a sorted list.`;
 
   const columnRole = (letter: string) =>
     letter === "B" ? "xl-col-lookup" : letter === returnColumn.letter ? "xl-col-return" : "";
@@ -147,7 +153,7 @@ function ExactExplorer(): VNode {
               const matched = position === rowIndex + 1;
               const cells: CellValue[] = [row.division, row.app, row.revenue, row.profit];
               return (
-                <tr class={matched ? "xl-matched" : ""}>
+                <tr class={matched ? "xl-matched" : ""} aria-current={matched ? "true" : undefined}>
                   <th class="xl-rownum">{HA7_APPS_FIRST_ROW + rowIndex}</th>
                   {cells.map((value, column) => {
                     const letter = COLUMN_LETTERS[column];
@@ -162,6 +168,7 @@ function ExactExplorer(): VNode {
       </div>
       <p class="xl-legend"><span class="xl-swatch xl-col-lookup"></span>searched (App) <span class="xl-swatch xl-col-return"></span>returned ({returnColumn.label})</p>
 
+      <p class="xl-sr" role="status">{`VLOOKUP ${show(vlookupResult.value)}, XLOOKUP ${show(xlookupResult.value)}, INDEX/MATCH ${show(indexResult.value)}.`}</p>
       <div class="xl-cards">
         <ResultCard name="VLOOKUP" formula={vlookupFormula} result={vlookupResult.value} why={vlookupWhy} />
         <ResultCard name="XLOOKUP" formula={xlookupFormula} result={xlookupResult.value} why={xlookupWhy} />
@@ -171,7 +178,7 @@ function ExactExplorer(): VNode {
         <input type="checkbox" checked={withIfNotFound} onChange={(event) => setWithIfNotFound((event.currentTarget as HTMLInputElement).checked)} />
         Give XLOOKUP an if_not_found argument ("not found")
       </label>
-      <p class="sk-footnote">Data: HA 7 data file, sheet Index&amp;Match, A2:D12 (the table behind HA 7 Q4 and Q5). Type any value in H2 to test it.</p>
+      <p class="sk-footnote">Data: HA 7 data file, sheet Index&amp;Match, A2:D12 (the table behind HA 7 Q4 and Q5). Type any value in H2 to test it, wildcards * and ? included.</p>
     </div>
   );
 }
@@ -213,7 +220,7 @@ function BandsExplorer(): VNode {
   let note: string;
   if (position === null) {
     note = mode === 0
-      ? `#N/A: ${salaryText} is not literally ${keys.map(formatNumber).join(", ")}. Exact match can't do bands.`
+      ? `#N/A: ${salaryText} is not literally ${keys.slice(0, -1).map(formatNumber).join(", ")} or ${formatNumber(keys[keys.length - 1])}. Exact match can't do bands.`
       : mode === -1
         ? `#N/A: nothing in the table is smaller than ${salaryText}, so there is nothing to step down to. The table needs its 0 row.`
         : `#N/A: no key is larger than ${salaryText}, so there is nothing to step up to.`;
@@ -263,7 +270,7 @@ function BandsExplorer(): VNode {
                 const dropped = dropZeroRow && bandIndex === 0;
                 const matched = !dropped && chosenKey === band.salaryFrom;
                 return (
-                  <tr class={`${matched ? "xl-matched" : ""}${dropped ? " xl-dropped" : ""}`}>
+                  <tr class={`${matched ? "xl-matched" : ""}${dropped ? " xl-dropped" : ""}`} aria-current={matched ? "true" : undefined}>
                     <th class="xl-rownum">{LEC6_BONUS_FIRST_ROW + bandIndex}</th>
                     <td class={`xl-col-lookup xl-num${matched ? " xl-hit" : ""}`}>{dropped ? "(deleted)" : formatNumber(band.salaryFrom)}</td>
                     <td class={`xl-col-return xl-num${matched ? " xl-hit" : ""}`}>{dropped ? "" : formatNumber(band.bonus)}</td>
@@ -279,6 +286,7 @@ function BandsExplorer(): VNode {
         </p>
       </div>
 
+      <p class="xl-sr" role="status">{`XLOOKUP ${show(xlookupResult.value)}, VLOOKUP ${show(vlookupResult.value)}, INDEX/MATCH ${show(indexResult.value)}.`}</p>
       <div class="xl-cards">
         <ResultCard name={`XLOOKUP, match_mode ${mode}`} formula={`=XLOOKUP(J2,${keysRange},${bonusRange},,${mode})`} result={xlookupResult.value} why={xlookupWhy} />
         <ResultCard name="VLOOKUP, TRUE" formula={`=VLOOKUP(J2,$F$${firstRow}:$G$${BAND_LAST_ROW},2,TRUE)`} result={vlookupResult.value}

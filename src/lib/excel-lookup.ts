@@ -7,6 +7,8 @@
 //   - MATCH type 1 and VLOOKUP TRUE assume the keys are sorted ascending and
 //     take the last key that is not larger than the value;
 //   - a failed lookup is #N/A, a column or position outside the range is #REF!.
+//   - MATCH type 0 and VLOOKUP FALSE treat * and ? in text as wildcards (~ escapes
+//     them); XLOOKUP's default exact match does not (only its match_mode 2 does).
 
 export type CellValue = string | number;
 export type ExcelError = "#N/A" | "#REF!";
@@ -64,7 +66,8 @@ export function xlookup(
 /** =MATCH(lookup_value, lookup_array, [match_type]); type 1 (Excel's default) assumes an ascending list. */
 export function match(lookupValue: CellValue, lookupArray: CellValue[], matchType: 0 | 1 = 1): LookupResult {
   if (matchType === 0) {
-    const index = lookupArray.findIndex((item) => cellsEqual(item, lookupValue));
+    const pattern = typeof lookupValue === "string" ? wildcardPattern(lookupValue) : null;
+    const index = lookupArray.findIndex((item) => (pattern ? typeof item === "string" && pattern.test(item) : cellsEqual(item, lookupValue)));
     return index < 0 ? { value: "#N/A", position: null } : { value: index + 1, position: index + 1 };
   }
   let lastNotLarger: number | null = null;
@@ -73,6 +76,24 @@ export function match(lookupValue: CellValue, lookupArray: CellValue[], matchTyp
     if (difference !== null && difference <= 0) lastNotLarger = index + 1;
   });
   return lastNotLarger === null ? { value: "#N/A", position: null } : { value: lastNotLarger, position: lastNotLarger };
+}
+
+/** Excel wildcards for MATCH type 0 and VLOOKUP FALSE: * any run, ? one character, ~ escapes. Null when the text has none. */
+export function wildcardPattern(text: string): RegExp | null {
+  return /[*?~]/.test(text) ? new RegExp(`^${escapeWildcards(text)}$`, "i") : null;
+}
+
+function escapeWildcards(text: string): string {
+  let pattern = "";
+  for (let position = 0; position < text.length; position++) {
+    const character = text[position];
+    if (character === "~" && position + 1 < text.length && "*?~".includes(text[position + 1])) {
+      pattern += "\\" + text[++position];
+    } else if (character === "*") pattern += ".*";
+    else if (character === "?") pattern += ".";
+    else pattern += character.replace(/[.+^${}()|[\]\\\/]/g, "\\$&");
+  }
+  return pattern;
 }
 
 /** =INDEX(array, row_num) on a single column. Errors pass straight through, as in Excel. */
