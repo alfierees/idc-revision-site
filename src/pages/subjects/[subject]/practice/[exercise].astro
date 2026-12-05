@@ -4,13 +4,13 @@ import PracticeSidebar from "../../../../components/py/PracticeSidebar.astro";
 import Exercise from "../../../../components/py/Exercise";
 import HoverPreview from "../../../../components/HoverPreview.astro";
 import { getCollection } from "astro:content";
-import { hasPython } from "../../../../lib/pyrun/subjects";
+import { hasPractice } from "../../../../lib/pyrun/subjects";
 import { exercisesFor, toExerciseData } from "../../../../lib/pyrun/practice-data";
 import { entrySlug } from "../../../../lib/entry-slug";
 import "../../../../styles/py.css";
 
 export async function getStaticPaths() {
-  const all = await getCollection("practice", (e) => hasPython(e.data.subject));
+  const all = await getCollection("practice", (e) => hasPractice(e.data.subject));
   return all.map((e) => ({ params: { subject: e.data.subject, exercise: entrySlug(e.id) } }));
 }
 

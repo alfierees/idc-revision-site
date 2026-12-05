@@ -221,7 +221,8 @@ class PyRuntime {
     return next;
   }
 
-  run(req: { code: string; stdin?: string[]; prelude?: string; seed?: number }, opts?: { onOut?: (t: string) => void; onStatus?: (t: string) => void }) {
+  /** `notebook`: also print the value of the last line, as Jupyter does. */
+  run(req: { code: string; stdin?: string[]; prelude?: string; seed?: number; notebook?: boolean }, opts?: { onOut?: (t: string) => void; onStatus?: (t: string) => void }) {
     return this.job<RunResult>("run", { interactive: true, ...req }, opts);
   }
   trace(req: { code: string; stdin?: string[]; prelude?: string; seed?: number }, opts?: { onStatus?: (t: string) => void }) {

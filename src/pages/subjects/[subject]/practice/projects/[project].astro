@@ -4,7 +4,7 @@ import PracticeSidebar from "../../../../../components/py/PracticeSidebar.astro"
 import Project from "../../../../../components/py/Project";
 import HoverPreview from "../../../../../components/HoverPreview.astro";
 import { getCollection } from "astro:content";
-import { hasPython } from "../../../../../lib/pyrun/subjects";
+import { hasPractice } from "../../../../../lib/pyrun/subjects";
 import { lectureRefs, toProjectData } from "../../../../../lib/pyrun/practice-data";
 import { LEVEL_LABEL } from "../../../../../lib/pyrun/practice";
 import { entrySlug } from "../../../../../lib/entry-slug";
@@ -13,7 +13,7 @@ import { buildLinkMap } from "../../../../../lib/known-links";
 import "../../../../../styles/py.css";
 
 export async function getStaticPaths() {
-  const all = await getCollection("practice-projects", (p) => hasPython(p.data.subject));
+  const all = await getCollection("practice-projects", (p) => hasPractice(p.data.subject));
   return all.map((p) => ({ params: { subject: p.data.subject, project: entrySlug(p.id) }, props: { entry: p } }));
 }
 

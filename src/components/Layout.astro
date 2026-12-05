@@ -8,7 +8,7 @@ import CourseChip from "./progress/CourseChip";
 import NavIcon from "./NavIcon.astro";
 import { PROGRESS_UI_ENABLED } from "../lib/progress/flags";
 import { activeSection, visibleSections } from "../lib/nav";
-import { hasPython } from "../lib/pyrun/subjects";
+import { hasPractice } from "../lib/pyrun/subjects";
 
 interface Props {
   title?: string;
@@ -39,8 +39,8 @@ const tabs: { id: string; label: string }[] = [
   { id: "problem-sets", label: "Problem Sets" },
   { id: "past-papers",  label: "Past Papers" },
 ];
-// Courses with runnable Python get a Practice section (exercises, scratchpad, projects).
-if (hasPython(subject)) tabs.splice(1, 0, { id: "practice", label: "Practice" });
+// Courses with practice content get a Practice section (exercises, scratchpad, projects).
+if (hasPractice(subject)) tabs.splice(1, 0, { id: "practice", label: "Practice" });
 const section = active ?? "dictionary";
 ---
 <html lang="en">
@@ -109,7 +109,7 @@ const section = active ?? "dictionary";
                   <p class="subject-pop-label">{currentGroup ? currentGroup.semester.label : "Switch course"}</p>
                   {(currentGroup?.live ?? []).map((s) => (
                     <a
-                      href={`/subjects/${s.slug}/${section === "practice" && !hasPython(s.slug) ? "lectures" : section}`}
+                      href={`/subjects/${s.slug}/${section === "practice" && !hasPractice(s.slug) ? "lectures" : section}`}
                       class={`subject-opt ${s.slug === subject ? "current" : ""}`}
                       role="menuitem"
                       aria-current={s.slug === subject ? "page" : undefined}
