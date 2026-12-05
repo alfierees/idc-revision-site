@@ -228,6 +228,14 @@ I recomputed the bands in Python for all 200 employees: every stored bonus match
 > [!tip] Choosing between -1 and 1
 > Ask whether your table lists where each band **starts** or where it **ends**. A table that starts at 0, 5000, 8000, 10000 lists lower limits, so you step **down** to the key: `-1`. If it listed 4999, 7999, 9999 and "no limit" you would step **up**: `1`.
 
+> [!tip] Try it: match modes on the bonus table
+> Move the salary, or pick one of the real employees, and switch the match mode. Watch which key each mode lands on, try exactly 5,000, and delete the 0 row to see the `#N/A`. Mode `1` is the mistake in the HA 7 official Q3 file.
+
+```graph
+type: excel-lookup
+mode: bands
+```
+
 > [!info] Boundary behaviour
 > A salary of exactly 5000 is an **exact** match to key `5000`, so it earns 800, not 1000. That is why the teacher says "0-5000 (not including 5000)". No employee in the file earns exactly 5000, 8000 or 10000, so the boundary is not exercised by this data.
 
@@ -345,6 +353,14 @@ The [[IF Function]] wrapper repeats the long INDEX/MATCH twice, once for the tes
 | Availability | newer Excel only | every version |
 
 Rule of thumb from this workbook: use [[XLOOKUP]] for a "find the row, return a column" lookup; use [[INDEX and MATCH]] when the **column** also has to be found from a label, as with `grade ex5`.
+
+> [!tip] Try it: VLOOKUP, XLOOKUP and INDEX/MATCH on the same lookup
+> The table is the HA 7 `Index&Match` sheet. Pick an app (or type one into `H2`) and the column to return, and compare what the three functions give. Try an app that isn't there, a trailing space, lower case, and **Division**, which is to the left of the app column.
+
+```graph
+type: excel-lookup
+mode: exact
+```
 
 ## 5. A pivot in the same workbook (brief)
 

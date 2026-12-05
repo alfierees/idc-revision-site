@@ -94,6 +94,8 @@ import LegalCapTable from "./LegalCapTable";
 import LegalEsopTimeline from "./LegalEsopTimeline";
 // data science explainers
 import DsPrecisionRecall from "./DsPrecisionRecall";
+// Excel for Data Analysis
+import ExcelLookup from "./ExcelLookup";
 import MathsBGlobalExtrema from "./MathsBGlobalExtrema";
 import MathsBFenceOptimum from "./MathsBFenceOptimum";
 import MathsBLogInverse from "./MathsBLogInverse";
@@ -247,6 +249,7 @@ export const GRAPHS: Record<string, ComponentType<any>> = {
   "legal-cap-table": LegalCapTable,
   "legal-esop-timeline": LegalEsopTimeline,
   "ds-precision-recall": DsPrecisionRecall,
+  "excel-lookup": ExcelLookup,
   // maths B explainers
   "mathsb-global-extrema": MathsBGlobalExtrema,
   "mathsb-fence-optimum": MathsBFenceOptimum,
