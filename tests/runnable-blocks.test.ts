@@ -136,6 +136,8 @@ describe.skipIf(spawnSync("python3", ["--version"]).status !== 0)("notebook mode
   it("follows Jupyter: no None, and a trailing semicolon hides the value", () => {
     expect(stdout("print('hi')", true)).toBe("hi\n");
     expect(stdout("x = 2\nx * 3;", true)).toBe("");
+    expect(stdout("x = 2\nx * 3;  # hidden", true)).toBe("");
+    expect(stdout("x = 2\nx * 3  # shown; still shown", true)).toBe("6\n");
     expect(stdout("'text'", true)).toBe("'text'\n");
   });
   it("still reports errors with the right line", () => {

@@ -75,7 +75,7 @@
   font-family: var(--font-ui);
   font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--color-ink-muted);
+  color: var(--color-ink-soft);
 }
 .py-static-note code { font-size: 0.95em; }
 .pycell .py-editor { padding-right: 0.5rem; }

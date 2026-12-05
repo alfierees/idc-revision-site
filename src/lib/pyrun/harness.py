@@ -182,7 +182,8 @@ def _exec_notebook(code, ns):
     aren't shown either, since the figure itself appears below the output."""
     tree = ast.parse(code, MAIN)
     last = tree.body[-1] if tree.body else None
-    if not isinstance(last, ast.Expr) or code.rstrip().endswith(";"):
+    after_last = code.splitlines()[last.end_lineno - 1][last.end_col_offset :] if isinstance(last, ast.Expr) else ""
+    if not isinstance(last, ast.Expr) or after_last.lstrip().startswith(";"):
         exec(compile(code, MAIN, "exec"), ns)
         return
     exec(compile(ast.Module(body=tree.body[:-1], type_ignores=[]), MAIN, "exec"), ns)
