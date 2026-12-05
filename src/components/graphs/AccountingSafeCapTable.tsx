@@ -51,17 +51,20 @@ function stepNotes(scenario: SafeScenario, deal: SafeDeal): string[] {
   ];
 }
 
-function stepTex(step: number, deal: SafeDeal): string {
+function stepTex(step: number, deal: SafeDeal, narrow: boolean): string {
   const result = convertSafe(deal);
   if (step === 0) return "\\text{Ownership} = \\dfrac{\\text{shares held}}{\\text{total shares}}";
-  if (step === 1) return "\\text{SAFE: Dr Cash, Cr SAFE liability (no shares yet)}";
+  if (step === 1) return "\\text{Dr Cash},\\ \\text{Cr SAFE liability}";
   if (step === 2)
-    return `P_{\\text{round}} = \\dfrac{\\text{Pre-money}}{\\text{pre-SAFE shares}} = \\dfrac{${texNumber(deal.preMoney)}}{${texNumber(deal.founderShares)}} = ${texNumber(result.roundPrice, 2)}`;
-  if (step === 3)
-    return `P_{\\text{SAFE}} = \\min\\!\\left(P_{\\text{round}}(1-d),\\ \\dfrac{\\text{Cap}}{\\text{pre-SAFE shares}}\\right) = \\min(${texNumber(result.discountPrice, 2)},\\ ${texNumber(result.capPrice, 2)}) = ${texNumber(result.safePrice, 2)}`;
+    return `P_{\\text{round}} = ${narrow ? "" : "\\dfrac{\\text{Pre-money}}{\\text{pre-SAFE shares}} = "}\\dfrac{${texNumber(deal.preMoney)}}{${texNumber(deal.founderShares)}} = ${texNumber(result.roundPrice, 2)}`;
+  const liveSafePrice = `\\min(${texNumber(result.discountPrice, 2)},\\ ${texNumber(result.capPrice, 2)}) = ${texNumber(result.safePrice, 2)}`;
+  if (step === 3 || step === EXPLORE_STEP)
+    return narrow
+      ? `P_{\\text{SAFE}} = ${liveSafePrice}`
+      : `P_{\\text{SAFE}} = \\min\\!\\left(P_{\\text{round}}(1-d),\\ \\dfrac{\\text{Cap}}{\\text{pre-SAFE shares}}\\right) = ${liveSafePrice}`;
   if (step === 4)
-    return `\\text{New shares} = \\dfrac{\\text{Investment}}{P_{\\text{round}}} = \\dfrac{${texNumber(deal.roundInvestment)}}{${texNumber(result.roundPrice, 2)}} = ${texNumber(result.investorShares)}`;
-  return `P_{\\text{SAFE}} = \\min\\!\\left(P_{\\text{round}}(1-d),\\ \\dfrac{\\text{Cap}}{\\text{pre-SAFE shares}}\\right),\\quad P_{\\text{round}} = \\dfrac{\\text{Pre-money}}{\\text{pre-SAFE shares}}`;
+    return `\\text{New shares} = ${narrow ? "" : "\\dfrac{\\text{Investment}}{P_{\\text{round}}} = "}\\dfrac{${texNumber(deal.roundInvestment)}}{${texNumber(result.roundPrice, 2)}} = ${texNumber(result.investorShares)}`;
+  return "";
 }
 
 export default function AccountingSafeCapTable(props: { scenario?: string }): VNode {
@@ -132,6 +135,7 @@ export default function AccountingSafeCapTable(props: { scenario?: string }): VN
   const maxPrice = Math.max(...priceRows.map((row) => row.price));
   if (!roundDone) {
     parts.push(text(left, priceTop + 26, "not set until a priced round", { color: INK_SOFT }));
+    if (step === 1) parts.push(text(left, priceTop + 50, `SAFE: ${money(deal.safeAmount)} owed as shares later (a liability)`, { weight: 600, color: MARKER.amber }));
   }
   priceRows.forEach((row, index) => {
     if (!row.show) return;
@@ -151,32 +155,35 @@ export default function AccountingSafeCapTable(props: { scenario?: string }): VN
     { key: "investor", label: scenario.investorLabel, shares: investorIn ? result.investorShares : 0, color: "green", price: investorIn ? result.roundPrice : null },
   ];
   const totalShares = holders.reduce((sum, holder) => sum + holder.shares, 0);
+  // The SAFE converts as the round closes, so there is no real cap table with
+  // the SAFE in and the new investor out: hide the % until both are in.
+  const showPercents = !safeConverted || investorIn;
   const sharesTop = priceTop + 98;
   const barHeight = 30;
   const scaleMax = (exploring ? result.totalShares : scenarioFinal.totalShares) * 1.02;
   const pixels = (shares: number) => (shares / scaleMax) * width;
-  parts.push(text(left, sharesTop, `Shares outstanding: ${wholeNumber(totalShares)}`, { weight: 700, size: 13 }));
+  parts.push(text(left, sharesTop, showPercents ? `Shares outstanding: ${wholeNumber(totalShares)}` : `Shares so far: ${wholeNumber(totalShares)} (round still to add)`, { weight: 700, size: 13 }));
   let cursor = left;
   const barTop = sharesTop + 8;
   holders.forEach((holder) => {
     const segmentWidth = pixels(holder.shares);
     parts.push(glidingBar(cursor, barTop, segmentWidth, barHeight, WASH[holder.color], `s-${holder.key}`));
     if (segmentWidth > 1) parts.push(<rect x={cursor} y={barTop} width={segmentWidth} height={barHeight} style={`fill:none;stroke:${MARKER[holder.color]};stroke-width:1;transition:all 520ms`} />);
-    if (segmentWidth > 46) parts.push(<g style="pointer-events:none">{text(cursor + segmentWidth / 2, barTop + 20, percentText(holder.shares / totalShares), { anchor: "middle", weight: 700, size: 12, color: MARKER[holder.color] })}</g>);
+    if (showPercents && segmentWidth > 46) parts.push(<g style="pointer-events:none">{text(cursor + segmentWidth / 2, barTop + 20, percentText(holder.shares / totalShares), { anchor: "middle", weight: 700, size: 12, color: MARKER[holder.color] })}</g>);
     cursor += segmentWidth;
   });
   if (step === 1) {
     // The SAFE is signed but has no shares yet: an empty, dashed slot.
     const slotWidth = Math.max(0, left + width - cursor - 2);
     parts.push(<rect x={cursor + 2} y={barTop} width={slotWidth} height={barHeight} style={`fill:none;stroke:${MARKER.amber};stroke-width:1.2;stroke-dasharray:5 4`} />);
-    parts.push(text(cursor + 2 + slotWidth / 2, barTop + 20, narrow ? "SAFE: shares later" : `SAFE: ${money(deal.safeAmount)} owed as shares later`, { anchor: "middle", weight: 600, size: 12, color: MARKER.amber }));
+    parts.push(text(cursor + 2 + slotWidth / 2, barTop + 20, "?", { anchor: "middle", weight: 700, size: 13, color: MARKER.amber }));
   }
 
   // 3. The cap table.
   const tableTop = barTop + barHeight + 26;
   const rowHeight = 21;
-  const sharesColumn = left + width * (narrow ? 0.62 : 0.56);
-  const percentColumn = left + width * (narrow ? 0.82 : 0.76);
+  const sharesColumn = left + width * (narrow ? 0.55 : 0.56);
+  const percentColumn = left + width * (narrow ? 0.75 : 0.76);
   const priceColumn = left + width;
   parts.push(text(left, tableTop, "holder", { size: 11.5, weight: 600, color: INK_SOFT }));
   parts.push(text(sharesColumn, tableTop, "shares", { size: 11.5, weight: 600, color: INK_SOFT, anchor: "end" }));
@@ -188,17 +195,17 @@ export default function AccountingSafeCapTable(props: { scenario?: string }): VN
     parts.push(<rect x={left} y={y - 14} width={width} height={rowHeight - 2} style={`fill:${rowIndex % 2 ? "none" : WASH.grey};opacity:0.5`} />);
     parts.push(text(left + 4, y, holder.label, { weight: 600, color: MARKER[holder.color] }));
     parts.push(text(sharesColumn, y, wholeNumber(holder.shares), { mono: true, anchor: "end" }));
-    parts.push(text(percentColumn, y, percentText(holder.shares / totalShares), { mono: true, anchor: "end" }));
+    parts.push(text(percentColumn, y, showPercents ? percentText(holder.shares / totalShares) : "…", { mono: true, anchor: "end", color: showPercents ? INK : INK_SOFT }));
     parts.push(text(priceColumn, y, holder.price === null ? "-" : money(holder.price, 2), { mono: true, anchor: "end", color: holder.price === null ? INK_SOFT : INK }));
   });
   const totalY = tableTop + (rows.length + 1) * rowHeight;
   parts.push(<line x1={left} y1={totalY - 15} x2={left + width} y2={totalY - 15} style={`stroke:${INK_MUTED};stroke-width:0.8`} />);
   parts.push(text(left + 4, totalY, "Total", { weight: 700 }));
   parts.push(text(sharesColumn, totalY, wholeNumber(totalShares), { mono: true, anchor: "end", weight: 700 }));
-  parts.push(text(percentColumn, totalY, "100%", { mono: true, anchor: "end", weight: 700 }));
+  if (showPercents) parts.push(text(percentColumn, totalY, "100%", { mono: true, anchor: "end", weight: 700 }));
 
   if (investorIn) {
-    parts.push(text(left, totalY + 24, `${scenario.investorLabel}: ${percentText(result.investorStake)} actual vs ${percentText(result.naiveInvestorStake)} naive (investment ÷ post-money)`, { size: narrow ? 11 : 12, color: MARKER.green, weight: 600 }));
+    parts.push(text(left, totalY + 24, `${scenario.investorLabel}: ${percentText(result.investorStake)} actual vs ${percentText(result.naiveInvestorStake)} naive${narrow ? "" : " (investment ÷ post-money)"}`, { size: narrow ? 11 : 12, color: MARKER.green, weight: 600 }));
   }
 
   const note = stepNotes(scenario, deal)[step];
@@ -206,7 +213,7 @@ export default function AccountingSafeCapTable(props: { scenario?: string }): VN
     <SketchGraph
       sketch={sketch}
       note={note}
-      tex={stepTex(step, deal)}
+      tex={stepTex(step, deal, narrow)}
       footnote={`Numbers from ${scenario.source}. The course's method: the round is priced on the shares before the SAFE converts, and the SAFE takes the lower of the cap and discount prices. Shares are whole shares, rounded down.`}
       ariaLabel={`A cap table for ${scenario.founderLabel.toLowerCase()}, a SAFE investor and a new-round investor, with the round price and the SAFE's cap and discount prices above it.`}
       top={<Toggle label="Worked example" active={scenario.key} onPick={pickScenario} options={SAFE_SCENARIOS.map((option) => ({ key: option.key, label: option.label }))} />}
