@@ -4,11 +4,11 @@ import PracticeSidebar from "../../../../components/py/PracticeSidebar.astro";
 import PageHead from "../../../../components/PageHead.astro";
 import Scratchpad from "../../../../components/py/Scratchpad";
 import { getCollection } from "astro:content";
-import { PY_SUBJECTS } from "../../../../lib/pyrun/subjects";
+import { PRACTICE_SUBJECTS } from "../../../../lib/pyrun/subjects";
 import "../../../../styles/py.css";
 
 export function getStaticPaths() {
-  return [...PY_SUBJECTS].map((subject) => ({ params: { subject } }));
+  return [...PRACTICE_SUBJECTS].map((subject) => ({ params: { subject } }));
 }
 const subjectSlug = Astro.params.subject!;
 const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];

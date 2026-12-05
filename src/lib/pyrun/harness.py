@@ -175,6 +175,23 @@ def _clean_modules(before):
                 del sys.modules[name]
 
 
+def _exec_notebook(code, ns):
+    """Run like a notebook cell: if the last statement is an expression, print
+    its value afterwards (as Jupyter/Colab does). Same rules as Jupyter: None
+    isn't shown and a trailing semicolon hides the value. Matplotlib objects
+    aren't shown either, since the figure itself appears below the output."""
+    tree = ast.parse(code, MAIN)
+    last = tree.body[-1] if tree.body else None
+    if not isinstance(last, ast.Expr) or code.rstrip().endswith(";"):
+        exec(compile(code, MAIN, "exec"), ns)
+        return
+    exec(compile(ast.Module(body=tree.body[:-1], type_ignores=[]), MAIN, "exec"), ns)
+    value = eval(compile(ast.Expression(body=last.value), MAIN, "eval"), ns)
+    if value is None or type(value).__module__.startswith("matplotlib"):
+        return
+    print(repr(value))
+
+
 def run(req_json, sink=None):
     req = json.loads(req_json)
     code = req["code"]
@@ -187,7 +204,10 @@ def run(req_json, sink=None):
         random.seed(req.get("seed", 0))
         try:
             _run_prelude(req.get("prelude"), ns, out)
-            exec(compile(code, MAIN, "exec"), ns)
+            if req.get("notebook"):
+                _exec_notebook(code, ns)
+            else:
+                exec(compile(code, MAIN, "exec"), ns)
         except NeedInput as e:
             result = {"ok": False, "needInput": True, "prompt": e.prompt}
         except OutputLimit:
