@@ -193,6 +193,13 @@ questions:
       | Angel (SAFE converted) | 62,500 | 5.3% |
       | VC (Series A) | 111,111 | 9.5% |
       | **Total** | **1,173,611** | **100%** |
+
+      **Try it:** step through the same illustration, then change the terms and watch the cap table move.
+
+      ```graph
+      type: accounting-safe-cap-table
+      scenario: moed
+      ```
     related_terms:
       - safe
       - valuation-cap
