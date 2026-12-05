@@ -19,7 +19,7 @@ const STEP_COUNT = 6;
 const EXPLORE_STEP = STEP_COUNT - 1;
 
 const wholeNumber = (value: number) => Math.round(value).toLocaleString("en-US");
-const percentText = (fraction: number) => `${(fraction * 100).toFixed(2)}%`;
+const percentText = (fraction: number) => (fraction >= 1 ? "100%" : `${(fraction * 100).toFixed(2)}%`);
 const texNumber = (value: number, decimals = 0) =>
   value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).replace(/,/g, "{,}");
 
