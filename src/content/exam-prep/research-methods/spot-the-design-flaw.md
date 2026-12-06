@@ -276,7 +276,7 @@ questions:
       **Flaw:** two questions in one. It's the deck's own bad example for the rule "don't ask several things at once" ([[Lec_07-Questionnaire Design|Lec 07]]).
 
       **Fix:** split it into two questions: favourite type, then favourite form.
-    related_terms: ["biased-question"]
+    related_terms: []
   - id: "9"
     title: "9 · An interview about keeping up"
     text: |
