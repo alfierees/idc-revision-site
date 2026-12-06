@@ -35,15 +35,25 @@ function inMcqPrompt(block: Element): boolean {
   return !!card?.querySelector(':scope > astro-island[component-url*="McQuestion"], :scope > .mc');
 }
 
-/** Leave an example static, saying why when the reason is obvious. */
-function keepStatic(block: Element, code: string) {
+const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Leave an example static, saying why: the course's own note for it, or the
+ * obvious reason in its code. A setup cell with a stand-in also shows the
+ * lines that run in its place, and later examples can pull those in. */
+function keepStatic(block: Element, code: string, settings: PySubjectSettings) {
   block.classList.add("py-static");
-  const reason = staticReason(code);
+  const id = blockId(code);
+  const standIn = settings.standIns?.[id];
+  const reason = standIn?.note ?? settings.notes?.[id] ?? staticReason(code);
   if (!reason) return;
-  const note = document.createElement("p");
+  const note = document.createElement("div");
   note.className = "py-static-note";
-  const escaped = reason.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  note.innerHTML = escaped.replace(/`([^`]+)`/g, "<code>$1</code>");
+  note.innerHTML = `<p>${escapeHtml(reason).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`;
+  if (standIn) {
+    const lines = standIn.code.split("\n").length;
+    note.innerHTML += `<details class="py-standin"><summary>The ${lines} lines that run in its place</summary><pre><code>${escapeHtml(standIn.code)}</code></pre></details>`;
+    cells.push({ el: block, code: standIn.code });
+  }
   block.after(note);
 }
 
@@ -55,13 +65,14 @@ function mountCells(root: ParentNode, settings: PySubjectSettings) {
     if (!codeEl) continue;
     const code = (codeEl.textContent ?? "").replace(/\n$/, "");
     if (settings.runnable && !(blockId(code) in settings.runnable)) {
-      keepStatic(block, code);
+      keepStatic(block, code, settings);
       continue;
     }
     const host = document.createElement("div");
     host.className = "pycell-host";
     block.replaceWith(host);
-    cells.push({ el: host, code });
+    const cell = { el: host, code };
+    cells.push(cell);
     render(
       h(CodeCell, {
         code,
@@ -70,6 +81,7 @@ function mountCells(root: ParentNode, settings: PySubjectSettings) {
         findPrelude: preludeFinder(host),
         notebook: settings.notebook,
         scratchpad: settings.practice,
+        onEdit: settings.liveEdits ? (edited: string) => (cell.code = edited) : undefined,
       }),
       host,
     );

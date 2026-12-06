@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { py, type TraceResult, type TraceStep } from "../../lib/pyrun/runtime";
 import { ErrorBlock, type PreludeFinder } from "./Console";
 import { highlightPy } from "../../lib/pyrun/highlight";
+import { nextMissing } from "../../lib/pyrun/prelude";
 
 interface Props {
   code: string;
@@ -43,8 +44,8 @@ export default function Stepper({ code, stdin = [], findPrelude, onClose }: Prop
     let prelude = "";
     for (let attempt = 0; attempt < 8; attempt++) {
       const r = await py().trace({ code, stdin: lines, prelude, seed: 1 }, { onStatus: setLoading });
-      const missing = r.error?.type === "NameError" ? r.error.message.match(/name '(\w+)' is not defined/)?.[1] : undefined;
-      const extra = missing && findPrelude && !used.includes(missing) ? findPrelude(missing, used) : null;
+      const missing = nextMissing(r, used);
+      const extra = missing && findPrelude ? findPrelude(missing, used) : null;
       if (missing && extra != null) {
         used.push(missing);
         prelude = extra;

@@ -78,6 +78,22 @@
   color: var(--color-ink-soft);
 }
 .py-static-note code { font-size: 0.95em; }
+.py-static-note p { margin: 0; }
+/* A read-only setup cell's stand-in: the lines that run in its place. */
+.py-standin { margin-top: 0.35rem; }
+.py-standin summary { cursor: pointer; color: var(--color-ink); width: fit-content; }
+.py-standin pre {
+  margin: 0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-paper-tint);
+  color: var(--color-ink);
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+.py-standin pre code { font-size: inherit; }
 .pycell .py-editor { padding-right: 0.5rem; }
 
 .py-editor { position: relative; }

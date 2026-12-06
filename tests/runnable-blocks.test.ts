@@ -12,8 +12,8 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { blockId } from "../src/lib/pyrun/block-id";
-import { preludeFor, staticReason } from "../src/lib/pyrun/prelude";
-import { PY_SUBJECTS } from "../src/lib/pyrun/subjects";
+import { nextMissing, preludeFor, staticReason } from "../src/lib/pyrun/prelude";
+import { PY_SUBJECTS, type PySubjectSettings } from "../src/lib/pyrun/subjects";
 
 const HARNESS = resolve("src/lib/pyrun/harness.py");
 const WORKDIR = mkdtempSync(join(tmpdir(), "idc-py-blocks-"));
@@ -56,8 +56,8 @@ function runLikeCodeCell(code: string, earlier: string[], notebook: boolean) {
   let prelude = "";
   for (let attempt = 0; attempt < 8; attempt++) {
     const result = harnessRun({ code, prelude, notebook, interactive: false, seed: 0 });
-    const missing = result.error?.type === "NameError" ? result.error.message.match(/name '(\w+)' is not defined/)?.[1] : undefined;
-    if (missing && !used.includes(missing)) {
+    const missing = nextMissing(result, used);
+    if (missing) {
       const extra = preludeFor(earlier, missing, used);
       if (extra != null) {
         used.push(missing);
@@ -68,6 +68,19 @@ function runLikeCodeCell(code: string, earlier: string[], notebook: boolean) {
     return result;
   }
   throw new Error("too many prelude attempts");
+}
+
+/** The code the page offers to the example at `index` as earlier examples:
+ * runnable examples above it on the same page, and stand-ins for read-only
+ * setup cells above it, in page order (as mount.ts registers them). */
+function earlierOnPage(blocks: ContentBlock[], index: number, settings: PySubjectSettings): string[] {
+  return blocks.slice(0, index).flatMap((other) => {
+    if (other.file !== blocks[index].file) return [];
+    const id = blockId(other.code);
+    if (settings.runnable && id in settings.runnable) return [other.code];
+    const standIn = settings.standIns?.[id];
+    return standIn ? [standIn.code] : [];
+  });
 }
 
 for (const [subject, settings] of Object.entries(PY_SUBJECTS)) {
@@ -87,16 +100,38 @@ for (const [subject, settings] of Object.entries(PY_SUBJECTS)) {
       expect(wrong).toEqual([]);
     });
 
+    it("each stand-in is its setup cell's own lines, in order, with some left out", () => {
+      for (const [id, standIn] of Object.entries(settings.standIns ?? {})) {
+        const original = blocks.find((block) => blockId(block.code) === id);
+        expect(original, `stand-in ${id}: setup cell no longer in the content`).toBeDefined();
+        expect(id in listed, `stand-in ${id}: the setup cell itself is listed as runnable`).toBe(false);
+        const originalLines = original!.code.split("\n").map((line) => line.trimEnd());
+        let from = 0;
+        for (const line of standIn.code.split("\n").filter((l) => l.trim())) {
+          const at = originalLines.indexOf(line, from);
+          expect(at, `stand-in ${id}: "${line}" isn't a line of the original (after line ${from})`).toBeGreaterThanOrEqual(0);
+          from = at + 1;
+        }
+      }
+    });
+
+    it("every course note is for a read-only example still in the course", () => {
+      const present = new Set(blocks.map((block) => blockId(block.code)));
+      for (const id of Object.keys(settings.notes ?? {})) {
+        expect(present.has(id), `note ${id}: example no longer in the content`).toBe(true);
+        expect(id in listed, `note ${id}: example is runnable`).toBe(false);
+      }
+    });
+
     describe.skipIf(!hasDataPython)("each listed example runs cleanly", () => {
       blocks.forEach((block, index) => {
         const id = blockId(block.code);
         if (!(id in listed)) return;
         it(`${block.file} · ${listed[id]}`, () => {
-          const earlier = blocks.slice(0, index).filter((other) => other.file === block.file && blockId(other.code) in listed).map((other) => other.code);
-          const result = runLikeCodeCell(block.code, earlier, settings.notebook);
+          const result = runLikeCodeCell(block.code, earlierOnPage(blocks, index, settings), settings.notebook);
           expect(result.error?.text, `${block.file}\n${block.code}`).toBeUndefined();
           expect(result.ok).toBe(true);
-        });
+        }, 180_000);
       });
     });
   });
@@ -123,6 +158,43 @@ describe.skipIf(!hasDataPython)("intro-data-science: examples print what the lec
     expect(out).toContain("1.1");
     expect(out).toContain("0.56");
     expect(out).toMatch(/0\.679/);
+  });
+});
+
+describe.skipIf(!hasDataPython)("machine-learning: the loan pipeline gives the notebook's numbers", () => {
+  const settings = PY_SUBJECTS["machine-learning"];
+  const blocks = courseBlocks("machine-learning");
+  const run = (label: string, edit?: (code: string) => string) => {
+    const index = blocks.findIndex((block) => settings.runnable![blockId(block.code)] === label);
+    const earlier = earlierOnPage(blocks, index, settings);
+    return runLikeCodeCell(edit ? edit(blocks[index].code) : blocks[index].code, earlier, true);
+  };
+
+  it("cell 3: 6,557 rows from 1,200 customers, about 14% default", () => {
+    expect(run("loan pipeline · cell 3, load_data()").stdout).toContain("Data: (6557, 9) | default rate: 13.8%");
+  }, 180_000);
+  it("cell 8: 5,245 training rows and 1,312 test rows", () => {
+    expect(run("loan pipeline · cell 8, split").stdout).toContain("train: 5245 | test: 1312");
+  }, 180_000);
+  it("cell 10 on its own pulls in cells 8, 6, 3 and the setup, and scores about 98-99%", () => {
+    const result = run("loan pipeline · cell 10, random forest");
+    expect(result.error).toBeUndefined();
+    expect(result.stdout).toMatch(/Random Forest accuracy: 0\.9[89]\d\d/);
+  }, 180_000);
+});
+
+describe("following a chain of earlier examples", () => {
+  it("looks up the example's own missing name first", () => {
+    expect(nextMissing({ error: { type: "NameError", message: "name 'X_train' is not defined" } }, [])).toBe("X_train");
+  });
+  it("when that name was pulled in but its example needs something further up, looks that up", () => {
+    const result = { error: { type: "NameError", message: "name 'X_train' is not defined" }, preludeMissing: "X" };
+    expect(nextMissing(result, ["X_train"])).toBe("X");
+    expect(nextMissing(result, ["X_train", "X"])).toBeUndefined();
+  });
+  it("stops on other errors", () => {
+    expect(nextMissing({ error: { type: "TypeError", message: "bad" }, preludeMissing: "X" }, [])).toBeUndefined();
+    expect(nextMissing({}, [])).toBeUndefined();
   });
 });
 
