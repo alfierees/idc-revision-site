@@ -163,6 +163,9 @@ function relocateAiWarnings(blocks: Block[]): Block[] {
   return out;
 }
 
+// A runnable exercise embedded under the question (```pyexercise) is part of the prompt.
+const isExerciseEmbed = (b: Block) => b.type === "code" && /^\s*```pyexercise\b/.test(b.src);
+
 const isPlainQuote = (b: Block) => b.type === "blockquote" && !/^>\s*\[!/.test(b.src.trimStart());
 
 /**
@@ -175,7 +178,7 @@ const isPlainQuote = (b: Block) => b.type === "blockquote" && !/^>\s*\[!/.test(b
 function quotedPromptLength(blocks: Block[]): number {
   if (!blocks.length || !isPlainQuote(blocks[0])) return -1;
   let k = 0;
-  while (k < blocks.length && isPlainQuote(blocks[k])) k++;
+  while (k < blocks.length && (isPlainQuote(blocks[k]) || isExerciseEmbed(blocks[k]))) k++;
   // A code listing right after the quote belongs to the question only when the
   // wording points at it ("Run the following code…", "Trace…"); otherwise it's
   // the solution code ("Write a function…" then the answer).
@@ -198,7 +201,9 @@ function splitParts(rawBlocks: Block[], qDepth: number): { stem: string; parts: 
   // Single-part question: everything before the first answer marker is the prompt.
   if (firstSub === -1 || (firstAns !== -1 && firstAns < firstSub)) {
     const quoted = quotedPromptLength(blocks);
-    const cut = quoted > 0 && (firstAns === -1 || quoted < firstAns) ? quoted : firstAns;
+    let cut = quoted > 0 && (firstAns === -1 || quoted < firstAns) ? quoted : firstAns;
+    const emb = blocks.findLastIndex(isExerciseEmbed);
+    if (emb !== -1 && emb >= cut) cut = emb + 1;
     if (cut === -1) return { stem: joinSrc(blocks), parts: [] };
     return { stem: "", parts: [{ prompt: joinSrc(blocks.slice(0, cut)), answer: joinSrc(blocks.slice(cut)) }] };
   }
@@ -227,6 +232,13 @@ function splitParts(rawBlocks: Block[], qDepth: number): { stem: string; parts: 
     } else {
       prompt = body.slice(0, ans);
       answer = body.slice(ans);
+    }
+    // A runnable exercise is always placed at the end of the question text,
+    // so it and everything above it is prompt, even without an answer marker.
+    const emb = body.findLastIndex(isExerciseEmbed);
+    if (emb >= prompt.length) {
+      prompt = body.slice(0, emb + 1);
+      answer = body.slice(emb + 1);
     }
     parts.push({ title: blocks[i].text, prompt: joinSrc(prompt), answer: joinSrc(answer) });
     i = j;

@@ -368,6 +368,13 @@ Operating income is shown as a single cash posting each year; the financing, int
 > [!warning] Exam trap — the cap beats the discount here
 > Students instinctively apply the discount. Always compute **both** and take whichever gives the investor the **lower conversion price**. The $5M cap ($50/sh) beats the 30% discount ($56/sh), so the cap governs.
 
+**Try it:** step through the conversion, then change the SAFE and the round and watch the cap table move. Push the pre-money down towards the cap and the discount takes over.
+
+```graph
+type: accounting-safe-cap-table
+scenario: ex5
+```
+
 ---
 
 # Part C — Employees' Stock Options

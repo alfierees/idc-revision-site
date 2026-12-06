@@ -28,6 +28,7 @@ const progressRows: { id: CourseSectionId; label: string; detail: string }[] = [
   .map((row) => ({ id: row.id, label: row.label, detail: countLabel(row.count, row.singular) }));
 
 const shortcuts = [
+  counts.practice > 0 && { label: "Practice exercises", href: courseSectionHref(subjectSlug, "practice") },
   formulaSheet && { label: formulaSheet.title, href: formulaSheet.href },
   counts.examPrep > 0 && { label: "All exam prep", href: courseSectionHref(subjectSlug, "exam-prep") },
   counts.recipes > 0 && { label: `Recipes (${counts.recipes})`, href: courseSectionHref(subjectSlug, "recipes") },

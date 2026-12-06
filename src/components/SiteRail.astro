@@ -23,7 +23,7 @@ interface Props {
 }
 const { subject, activeCourseSection = "overview", hasSidebar = false } = Astro.props;
 
-const NO_CONTENT: CourseContentCounts = { pastPapers: 0, problemSets: 0, lectures: 0, dictionary: 0, examPrep: 0, recipes: 0 };
+const NO_CONTENT: CourseContentCounts = { pastPapers: 0, problemSets: 0, practice: 0, lectures: 0, dictionary: 0, examPrep: 0, recipes: 0 };
 const courseContent = await loadCourseContent();
 const countsFor = (slug: string) => courseContent.get(slug)?.counts ?? NO_CONTENT;
 

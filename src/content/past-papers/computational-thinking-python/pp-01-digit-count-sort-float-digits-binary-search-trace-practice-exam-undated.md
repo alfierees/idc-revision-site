@@ -67,6 +67,10 @@ def sort_by_dig_num(lst):
 
 For example, given the list `[1234567, 23456, 345, 34, 3, 4567, 456]`, then after the function call the list will be `[3,34,345,456,4567,23456,1234567]` or `[3,34, 456,345,4567,23456,1234567]`.
 
+```pyexercise
+id: pp01-sort-by-digits
+```
+
 > [!warning] AI-written answer, not official. Check before relying on it.
 
 **Approach.** The number of digits of `n` is `len(str(n))`. Any simple sort works if it compares that key instead of the numbers themselves. Insertion sort is short: take each element in turn and shift the larger-keyed elements to its right. Because we use `>` (strictly greater) it is **stable**, so equal-digit numbers keep their original order, which gives `345, 456` in the first accepted output. Both outputs in the question are accepted, so stability is not required.
@@ -156,6 +160,10 @@ def left_right_digit_difference(n):
 
 For example: given `6345.0781` the value 0 will be returned because the number of digits to the left is 4 and to the right is 4. Given `100.3` the value 2 will be returned because the left has 3 and the right has 1. Given `12.4567` the value -2 will be returned.
 
+```pyexercise
+id: pp01-left-right-digits
+```
+
 > [!warning] AI-written answer, not official. Check before relying on it.
 
 **Approach.** Convert to a string and split it at the point. `str(6345.0781)` is `'6345.0781'`, and `split(".")` gives the two halves. The answer is the length of the left half minus the length of the right half.
@@ -240,6 +248,10 @@ print(binary_search(myList, 7))
 ```
 
 The trace table has columns `low`, `middle` and `high`; the console box is empty.
+
+```pyexercise
+id: pp01-binary-search-trace
+```
 
 > [!warning] AI-written answer, not official. Check before relying on it.
 

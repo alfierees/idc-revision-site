@@ -1,0 +1,24 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import PracticeSidebar from "../../../../components/py/PracticeSidebar.astro";
+import PageHead from "../../../../components/PageHead.astro";
+import Scratchpad from "../../../../components/py/Scratchpad";
+import { getCollection } from "astro:content";
+import { PRACTICE_SUBJECTS } from "../../../../lib/pyrun/subjects";
+import "../../../../styles/py.css";
+
+export function getStaticPaths() {
+  return [...PRACTICE_SUBJECTS].map((subject) => ({ params: { subject } }));
+}
+const subjectSlug = Astro.params.subject!;
+const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];
+---
+<Layout title={`Scratchpad · ${subject.data.title}`} subject={subjectSlug} active="practice" hasSidebar>
+  <div id="content-grid" class="content-grid">
+    <PracticeSidebar subject={subjectSlug} current={`/subjects/${subjectSlug}/practice/scratchpad`} />
+    <div class="min-w-0">
+      <PageHead title="Scratchpad" sub="Write and run any Python here. Your code is saved in this browser, so it's still here next time." />
+      <Scratchpad client:load subject={subjectSlug} />
+    </div>
+  </div>
+</Layout>

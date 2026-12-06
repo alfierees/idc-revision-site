@@ -55,6 +55,10 @@ in_scope: true
 
 ## Q1 — Initials, lists of initials, and odd positions (30 pts)
 
+```pyexercise
+id: pp05-acronyms
+```
+
 ### a. Acronym of one string (10 pts)
 
 > Write a function that receives a string and returns a string containing its initials. The initials consist of the first letter of each word in the string, so that each letter in the initials (acronym) is capitalized.
@@ -142,6 +146,10 @@ With input `0` it prints the error message.
 ---
 
 ## Q2 — Share valuation (30 pts)
+
+```pyexercise
+id: pp05-share-valuation
+```
 
 ### a. Company value (5 pts)
 
@@ -259,6 +267,10 @@ The share price should be positive.
 
 ## Q3 — Trace a bubble sort (15 pts)
 
+```pyexercise
+id: pp05-bubble-trace
+```
+
 ### a. Trace table and console output (8 pts)
 
 > Run the given code. Fill in the table with the values of the variables as they are calculated throughout the program, each change on a new line. Consecutive changes can be written as a range ("1-7"). Also write the printouts as they would appear in the console.
@@ -341,6 +353,10 @@ mystery_function_2([72, 39, 12, 18, 85, 10, 2, 18])
 
 > Run the following code on the given input, fill the table with the values of the variables as they are calculated and record the output in the bottom row of the table.
 
+```pyexercise
+id: pp05-merge-trace
+```
+
 ```python
 def mystery(lst1, m, lst2, n):
     i = m - 1
@@ -410,6 +426,10 @@ print(nums1)
 ## Q5 — Code completion: airline discounts (10 pts)
 
 > Python Airlines sells all flights to New York, normally 1300 dollars, at a 10% discount. Club members get more: Silver 20%, Gold 50%, Platinum 70%. The code sells the last 40 tickets to 50 customers waiting in line. Discount details are in a list of lists; each sub-list holds the membership level name and the discount. Fill in the blank at all places marked (1) to (5).
+
+```pyexercise
+id: pp05-airline-fill
+```
 
 > [!note] Indentation in the English paper
 > In the English PDF the indentation of this code is flattened (for example the inner `if` in `get_discount` appears at the same level as its `for`). The Hebrew paper and the key show the nesting below, which is the only version that runs. The code here uses the key's indentation.

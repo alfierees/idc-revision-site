@@ -1,10 +1,12 @@
 // The sections inside a course, in study order: exam end first.
 
-export type CourseSectionId = "overview" | "past-papers" | "problem-sets" | "lectures" | "dictionary" | "exam-prep" | "recipes";
+export type CourseSectionId = "overview" | "past-papers" | "problem-sets" | "practice" | "lectures" | "dictionary" | "exam-prep" | "recipes";
 
 export interface CourseContentCounts {
   pastPapers: number;
   problemSets: number;
+  /** 1 when the course has a Practice section (coding exercises), else 0. */
+  practice: number;
   lectures: number;
   dictionary: number;
   examPrep: number;
@@ -24,6 +26,7 @@ const COURSE_SECTIONS: { section: CourseSection; contentCount: (counts: CourseCo
   { section: { id: "overview", label: "Overview", shortLabel: "Overview" }, contentCount: () => 1 },
   { section: { id: "past-papers", label: "Past papers", shortLabel: "Papers" }, contentCount: (counts) => counts.pastPapers },
   { section: { id: "problem-sets", label: "Problem sets", shortLabel: "Sets" }, contentCount: (counts) => counts.problemSets },
+  { section: { id: "practice", label: "Practice", shortLabel: "Practice" }, contentCount: (counts) => counts.practice },
   { section: { id: "lectures", label: "Lectures", shortLabel: "Notes" }, contentCount: (counts) => counts.lectures },
   { section: { id: "dictionary", label: "Dictionary", shortLabel: "Terms" }, contentCount: (counts) => counts.dictionary },
   { section: { id: "exam-prep", label: "Exam prep" }, contentCount: (counts) => counts.examPrep },

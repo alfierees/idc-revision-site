@@ -1,0 +1,51 @@
+---
+import Layout from "../../../../../components/Layout.astro";
+import PracticeSidebar from "../../../../../components/py/PracticeSidebar.astro";
+import Project from "../../../../../components/py/Project";
+import HoverPreview from "../../../../../components/HoverPreview.astro";
+import { getCollection } from "astro:content";
+import { hasPractice } from "../../../../../lib/pyrun/subjects";
+import { lectureRefs, toProjectData } from "../../../../../lib/pyrun/practice-data";
+import { LEVEL_LABEL } from "../../../../../lib/pyrun/practice";
+import { entrySlug } from "../../../../../lib/entry-slug";
+import { renderMarkdownString } from "../../../../../lib/render-markdown-string";
+import { buildLinkMap } from "../../../../../lib/known-links";
+import "../../../../../styles/py.css";
+
+export async function getStaticPaths() {
+  const all = await getCollection("practice-projects", (p) => hasPractice(p.data.subject));
+  return all.map((p) => ({ params: { subject: p.data.subject, project: entrySlug(p.id) }, props: { entry: p } }));
+}
+
+const { entry } = Astro.props;
+const subjectSlug = Astro.params.subject!;
+const data = await toProjectData(entry);
+const subject = (await getCollection("subjects", (s) => s.data.slug === subjectSlug))[0];
+const base = `/subjects/${subjectSlug}/practice`;
+const lectures = await lectureRefs(subjectSlug);
+const used = entry.data.lectures.map((n) => lectures.get(n)).filter(Boolean);
+const extraHtml = entry.body?.trim() ? await renderMarkdownString(entry.body, subjectSlug, await buildLinkMap(subjectSlug)) : "";
+const href = `${base}/projects/${data.id}`;
+---
+<Layout title={`${data.title} · Guided project · ${subject.data.title}`} subject={subjectSlug} active="practice" hasSidebar continueTitle={`Project: ${data.title}`}>
+  <div id="content-grid" class="content-grid">
+    <PracticeSidebar subject={subjectSlug} current={href} />
+    <div class="min-w-0">
+      <p class="doc-meta"><a href={base}>Practice</a> · Guided project</p>
+      <h1 class="pyex-title" style="font-size: 2rem;">{data.title}</h1>
+      <p class="pyproj-summary">{entry.data.summary}</p>
+      <div class="flex items-center gap-2 flex-wrap" style="margin: 0.5rem 0 1.25rem;">
+        <span class={`py-chip py-chip-${data.level}`}>{LEVEL_LABEL[data.level]}</span>
+        <span class="py-chip py-chip-kind">{data.stages.length} stages</span>
+        {used.length > 0 && (
+          <span class="font-ui text-xs text-ink-faint">
+            Uses {used.map((l, i) => <>{i > 0 && ", "}<a href={l!.href}>Lecture {l!.n}</a></>)}
+          </span>
+        )}
+      </div>
+      <Project client:load data={data} />
+      {extraHtml && <div class="prose-card pyproj-extra" set:html={extraHtml} />}
+    </div>
+  </div>
+  <HoverPreview subject={subjectSlug} />
+</Layout>

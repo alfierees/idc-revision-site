@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import type { CourseContentCounts } from "./course-sections";
 import { entrySlug } from "./entry-slug";
 import { comparePapersNewestFirst } from "./past-paper-order";
+import { hasPractice } from "./pyrun/subjects";
 
 export interface CourseLink {
   title: string;
@@ -82,6 +83,7 @@ async function buildCourseContent(): Promise<Map<string, CourseContent>> {
       counts: {
         pastPapers: coursePapers.length,
         problemSets: courseSets.length,
+        practice: hasPractice(slug) ? 1 : 0,
         lectures: courseLectures.length,
         dictionary: courseTerms.length + inCourse(glossary).length,
         examPrep: courseExamPrep.length,

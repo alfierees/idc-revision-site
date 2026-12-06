@@ -1,0 +1,64 @@
+---
+// Left rail on practice pages: every practice page of the course, grouped.
+import { getCollection } from "astro:content";
+import { exercisesFor, lectureRefs } from "../../lib/pyrun/practice-data";
+import { entrySlug } from "../../lib/entry-slug";
+
+interface Props {
+  subject: string;
+  /** href of the current page */
+  current: string;
+}
+const { subject, current } = Astro.props;
+const base = `/subjects/${subject}/practice`;
+const exercises = await exercisesFor(subject);
+const lectures = await lectureRefs(subject);
+const groups = new Map<string, { href: string; title: string; id: string }[]>();
+for (const e of exercises) {
+  const key = e.data.paper ? "Past-paper questions" : e.data.lecture != null ? `Lecture ${e.data.lecture}${lectures.get(e.data.lecture) ? ": " + lectures.get(e.data.lecture)!.title : ""}` : "More practice";
+  const id = entrySlug(e.id);
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key)!.push({ href: `${base}/${id}`, title: e.data.title, id });
+}
+const projects = (await getCollection("practice-projects", (p) => p.data.subject === subject)).sort((a, b) => a.data.order - b.data.order);
+const guides = (await getCollection("practice-guides", (g) => g.data.subject === subject)).sort((a, b) => a.data.order - b.data.order);
+const mcqPapers = (await getCollection("past-papers", (p) => p.data.subject === subject && /\/mcq-/.test(p.id))).sort((a, b) => a.id.localeCompare(b.id));
+const currentGroup = [...groups.entries()].find(([, items]) => items.some((i) => i.href === current))?.[0];
+---
+<aside class="rail practice-rail">
+  <p class="toc-label"><a href={base}>Practice</a></p>
+  <nav class="toc-other practice-nav">
+    <a href={`${base}/scratchpad`} class={current === `${base}/scratchpad` ? "is-current" : ""}>Scratchpad</a>
+    {guides.filter((g) => g.data.kind === "guide").map((g) => (
+      <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title}</a>
+    ))}
+    {mcqPapers.length > 0 && <p class="practice-nav-head">Multiple choice</p>}
+    {mcqPapers.map((p) => (
+      <a href={`/subjects/${subject}/past-papers/${entrySlug(p.id)}`}>{p.data.label ?? p.data.title}</a>
+    ))}
+    {projects.length > 0 && <p class="practice-nav-head">Guided projects</p>}
+    {projects.map((p) => (
+      <a href={`${base}/projects/${entrySlug(p.id)}`} class={current === `${base}/projects/${entrySlug(p.id)}` ? "is-current" : ""}>{p.data.title}</a>
+    ))}
+    {guides.some((g) => g.data.kind === "walkthrough") && <p class="practice-nav-head">Walkthroughs</p>}
+    {guides.filter((g) => g.data.kind === "walkthrough").map((g) => (
+      <a href={`${base}/guides/${entrySlug(g.id)}`} class={current === `${base}/guides/${entrySlug(g.id)}` ? "is-current" : ""}>{g.data.title.replace(/^Walkthrough:\s*/, "")}</a>
+    ))}
+    {[...groups.entries()].map(([label, items]) => (
+      <details open={label === currentGroup}>
+        <summary class="practice-nav-head">{label}</summary>
+        {items.map((i) => (
+          <a href={i.href} class={i.href === current ? "is-current" : ""} data-ex-id={i.id}>{i.title}</a>
+        ))}
+      </details>
+    ))}
+  </nav>
+</aside>
+<script>
+  import { solvedIds } from "../../lib/pyrun/practice";
+  const subject = location.pathname.split("/")[2];
+  const solved = solvedIds(subject);
+  document.querySelectorAll<HTMLElement>(".practice-nav [data-ex-id]").forEach((a) => {
+    if (solved.has(a.dataset.exId!)) a.classList.add("is-solved");
+  });
+</script>
