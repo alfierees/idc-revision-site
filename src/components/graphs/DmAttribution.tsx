@@ -53,7 +53,7 @@ function modelTex(model: ModelKey | null, length: number): string {
 function stepNote(step: number, exploreModel: ModelKey, length: number): string {
   const notes = [
     "Fig. 4 of the Buhalis & Volchek reading: someone buys health insurance after five touchpoints, from a magazine ad (Awareness) to the insurer's own website (Action). Which one earned the sale? An attribution rule decides how 100% of the credit is split.",
-    "First click: the first contact, the magazine ad, gets 100%. Simple, but it ignores everything that happened after the first touch.",
+    "First click: the first contact, the magazine ad, gets 100%. Simple, but it ignores everything that happened after the first touch. (lec-10 adds that click-based tracking misses offline touches like this ad; it is counted here so you can see the rule.)",
     "Last click: the last touch before the sale, the insurer's own website, gets 100%. Also simple, but it ignores all earlier activity and treats every click as equal. Single-touch rules suit short journeys; this one has five touches.",
     "Linear, the course's fair or weighted share: every touchpoint gets an equal 20%. Closer to reality, since every touch can add value, but not every interaction is equally valuable.",
     "U-shape, a rule-based weighting: 40% to the first touch, 40% to the last, and the remaining 20% split across the three in between (6.7% each).",
@@ -94,8 +94,8 @@ export default function DmAttribution(): VNode {
   parts.push(text(left + width, headerY, model === null ? "credit: ?" : modelByKey(model).name, { weight: 700, size: 13, anchor: "end", color: model === null ? INK_SOFT : MARKER.red }));
 
   // One row per touchpoint: label, stage, and a bar for its share of the sale.
-  const labelWidth = narrow ? 118 : 200;
-  const valueWidth = narrow ? 46 : 56;
+  const labelWidth = narrow ? 136 : 240;
+  const valueWidth = narrow ? 44 : 56;
   const barLeft = left + labelWidth;
   const barSpace = Math.max(20, width - labelWidth - valueWidth);
   const rowHeight = 42;
