@@ -8,7 +8,10 @@
 // MySQL-only syntax (USE, SHOW, DATEDIFF, YEAR(), NOW(), WITH ROLLUP),
 // fragments, CREATE/INSERT/UPDATE/DELETE examples (SQLite's loose column types
 // would let through values MySQL rejects), examples on tables Sakila doesn't
-// have, and "why does this query error?" questions that SQLite would run.
+// have, "why does this query error?" questions that SQLite would run, and
+// examples that ORDER BY film.rating: it is a MySQL ENUM, sorted in its
+// defined order (G, PG, PG-13, R, NC-17), but plain text in SQLite, sorted
+// alphabetically, so the groups would come out in a different order.
 // tests/sql-runnable-blocks.test.ts checks each listed example still exists
 // and runs cleanly.
 
@@ -61,10 +64,8 @@ export const SQL_SUBJECTS: Record<string, SqlSubjectSettings> = {
       "55f16625": "exam tips · subqueries",
       "5ed256f8": "exam tips · subqueries",
       "75c58920": "exam tips · subqueries",
-      "8a260ddb": "exam tips · subqueries",
       "2021d191": "exam tips · case",
       "20a5734e": "exam tips · string and date functions",
-      "3850627d": "exam tips · window functions",
       "e2c18972": "exam tips · window functions",
       "574a0fc1": "exam tips · window functions",
       "9517f96f": "exam tips · ctes",
@@ -74,7 +75,6 @@ export const SQL_SUBJECTS: Record<string, SqlSubjectSettings> = {
       "cf079c0f": "exam tips · execution order",
       "c5dbc406": "exam tips · complex multi-concept",
       "4f858f22": "exam tips · complex multi-concept",
-      "39cf88e3": "exam tips · complex multi-concept",
       "6649fae2": "exam tips · performance and best practice",
       "8da643d0": "exam tips · performance and best practice",
       "f3b53ebd": "exam tips · tricky concepts",

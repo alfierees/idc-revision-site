@@ -50,6 +50,11 @@ for (const [subject, settings] of Object.entries(SQL_SUBJECTS)) {
         expect(outcome.error).toBeUndefined();
         expect(outcome.results.some((result) => result.kind === "rows")).toBe(true);
       });
+      it(`${where} (${id}) doesn't sort by the ENUM column rating`, () => {
+        // MySQL sorts an ENUM in its defined order, SQLite sorts the text: different answer.
+        const withoutWindows = (blocks.get(id) ?? "").replace(/OVER\s*\([^)]*\)/gi, "");
+        expect(withoutWindows).not.toMatch(/ORDER BY[^;]*?\b(\w+\.)?rating\b/i);
+      });
     }
   });
 }

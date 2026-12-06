@@ -6,7 +6,10 @@ import wasmUrl from "sql.js/dist/sql-wasm-browser.wasm?url";
 import { runSql, type SqlJsStatic } from "./engine";
 
 export type WorkerRequest = { id: number; code: string };
-export type WorkerReply = { id: number; outcome: import("./engine").RunOutcome } | { id: number; loadError: string };
+export type WorkerReply =
+  | { id: number; running: true }
+  | { id: number; outcome: import("./engine").RunOutcome }
+  | { id: number; loadError: string };
 
 const DATABASE_URL = "/sql/sakila.sqlite.gz";
 
@@ -32,7 +35,9 @@ function load() {
 self.onmessage = async (event: MessageEvent<WorkerRequest | { warm: true }>) => {
   const message = event.data;
   if ("warm" in message) {
-    load().catch(() => {});
+    load().catch(() => {
+      ready = null; // a failed warm-up shouldn't stick: the first Run tries again
+    });
     return;
   }
   let loaded;
@@ -43,6 +48,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest | { warm: true }>) => 
     self.postMessage({ id: message.id, loadError: error instanceof Error ? error.message : String(error) } satisfies WorkerReply);
     return;
   }
+  self.postMessage({ id: message.id, running: true } satisfies WorkerReply);
   const outcome = runSql(loaded.SQL, loaded.databaseBytes, message.code);
   self.postMessage({ id: message.id, outcome } satisfies WorkerReply);
 };

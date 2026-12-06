@@ -1,6 +1,8 @@
 /* Runnable SQL: result tables under a lecture example (see SqlCell.tsx).
    Buttons, the code box and the result panel reuse the Python cell styles in py.css. */
 
+.py-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
 .sql-engine { letter-spacing: 0.06em; text-transform: none; font-weight: 600; }
 
 .sql-result + .sql-result,
@@ -49,8 +51,8 @@
   color: var(--color-ink-soft);
 }
 .sql-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-paper-deep) 45%, transparent); }
-.sql-table td.sql-number,
-.sql-table th.sql-number { text-align: right; font-variant-numeric: tabular-nums; }
+/* A column of numbers (every shown value a number or NULL): right-aligned, header too. */
+.sql-table .sql-num-col { text-align: right; font-variant-numeric: tabular-nums; }
 .sql-table td.sql-null,
 .sql-table td.sql-blob { color: var(--color-ink-faint); font-style: italic; }
 
