@@ -35,7 +35,7 @@ const STAGE_COLOR: Record<FunnelStage, keyof typeof MARKER> = {
 const texPercent = (share: number) => percentLabel(share).replace("%", "\\%");
 
 function modelTex(model: ModelKey | null, length: number, narrow: boolean): string {
-  if (model === null) return "\\text{credit}_1 + \\text{credit}_2 + \\dots + \\text{credit}_n = 100\\%";
+  if (model === null) return narrow ? "\\textstyle\\sum_i \\text{credit}_i = 100\\%" : "\\text{credit}_1 + \\text{credit}_2 + \\dots + \\text{credit}_n = 100\\%";
   if (length === 1) return "\\text{one touchpoint: credit} = 100\\%";
   if (model === "first-click") return "\\text{credit}_{\\text{first}} = 100\\%,\\ \\text{the rest } 0\\%";
   if (model === "last-click") return "\\text{credit}_{\\text{last}} = 100\\%,\\ \\text{the rest } 0\\%";
