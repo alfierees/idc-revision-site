@@ -1,0 +1,68 @@
+/* Runnable SQL: result tables under a lecture example (see SqlCell.tsx).
+   Buttons, the code box and the result panel reuse the Python cell styles in py.css. */
+
+.sql-engine { letter-spacing: 0.06em; text-transform: none; font-weight: 600; }
+
+.sql-result + .sql-result,
+.sql-result + .sql-done,
+.sql-done + .sql-result { border-top: 1px solid var(--color-rule); }
+
+.sql-rowcount {
+  margin: 0;
+  padding: 0.55rem 1.05rem 0.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  color: var(--color-ink-muted);
+}
+.sql-rowcount strong { color: var(--color-ink-soft); }
+
+.sql-table-wrap {
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0 0 0.35rem;
+  border-top: 1px solid var(--color-rule);
+}
+.sql-table-wrap:focus-visible { outline: 2px solid var(--color-accent-2); outline-offset: -2px; }
+
+.sql-table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+.sql-table th,
+.sql-table td {
+  padding: 0.3rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-rule);
+}
+.sql-table td { max-width: 28rem; overflow: hidden; text-overflow: ellipsis; }
+.sql-table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-paper-deep);
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+.sql-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-paper-deep) 45%, transparent); }
+.sql-table td.sql-number { text-align: right; font-variant-numeric: tabular-nums; }
+.sql-table td.sql-null,
+.sql-table td.sql-blob { color: var(--color-ink-faint); font-style: italic; }
+
+.sql-done { color: var(--color-status-done); }
+
+.sql-footnote {
+  margin: 0;
+  padding: 0.45rem 1.05rem 0.6rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--color-ink-faint);
+}
+.sql-footnote code { font-size: 0.95em; }
