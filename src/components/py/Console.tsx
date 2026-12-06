@@ -60,9 +60,11 @@ export function useProgram(findPrelude?: PreludeFinder, options: { notebook?: bo
           continue;
         }
       }
-      const note = s.used.length
+      let note = s.used.length
         ? `This example builds on earlier code on the page (it uses ${s.used.map((n) => `\`${n}\``).join(", ")}), so that ran silently first.`
         : undefined;
+      if (note && res.error && res.preludeFailure)
+        note += ` That earlier code stopped with \`${res.preludeFailure}\` (if you edited it, check or reset it), so this example is missing what it defines.`;
       if (res.stopped) {
         setState((p) => ({ ...p, status: "done", stopped: res.stopped, loading: undefined, note }));
       } else if (res.needInput) {

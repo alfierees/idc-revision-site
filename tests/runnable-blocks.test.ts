@@ -179,8 +179,17 @@ describe.skipIf(!hasDataPython)("machine-learning: the loan pipeline gives the n
   it("cell 10 on its own pulls in cells 8, 6, 3 and the setup, and scores about 98-99%", () => {
     const result = run("loan pipeline · cell 10, random forest");
     expect(result.error).toBeUndefined();
-    expect(result.stdout).toMatch(/Random Forest accuracy: 0\.9[89]\d\d/);
+    // 0.9909 in the browser (Pyodide's scikit-learn) and under scikit-learn 1.8.
+    expect(result.stdout).toContain("Random Forest accuracy: 0.9909");
   }, 180_000);
+});
+
+describe.skipIf(spawnSync("python3", ["--version"]).status !== 0)("an earlier example that breaks", () => {
+  it("is reported, so the page can say why names are missing", () => {
+    const result = harnessRun({ code: "print(df)", prelude: "df = (1,\n", notebook: true, interactive: false });
+    expect(result.error?.type).toBe("NameError");
+    expect(result.preludeFailure).toMatch(/^SyntaxError/);
+  });
 });
 
 describe("following a chain of earlier examples", () => {
