@@ -234,6 +234,12 @@ When many channels touch a user before they convert, **which one gets the credit
 > **Model-based** (spread the credit):
 > - **Fair / Weighted Share** — every touchpoint gets some credit. *Closer to reality (every touchpoint can add value); but interactions aren't equally valuable, and which channels are included is often a subjective/availability call.*
 
+**Try it:** the same sale credited by first click, last click, fair share and the reading's U-shape and time-decay rules, on the customer journey from [[02a-Buhalis & Volchek - Taxonomy of Marketing Attribution|the Buhalis & Volchek reading]].
+
+```graph
+type: dm-attribution
+```
+
 > [!note] The bigger taxonomy (summary slides, Buhalis & Volchek 2021)
 > - **Touch-based** (first/last click or view) — simple to implement; insight per touchpoint; **not always accurate**.
 > - **Model-based** (fair/weighted share) — more accurate estimates; insight across the journey; **needs high-quality data**.
