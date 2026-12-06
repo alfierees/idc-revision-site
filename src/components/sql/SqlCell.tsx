@@ -124,6 +124,8 @@ function StatementOutput({ result, label }: { result: StatementResult; label: st
     const what = result.changes ? `${result.changes.toLocaleString("en-US")} row${result.changes === 1 ? "" : "s"} changed` : "done, no rows returned";
     return <p class="py-note sql-done">{label ? `${label}: ${what}` : `✓ ${what}`}</p>;
   }
+  // A column is numeric (right-aligned, header too) when every shown value is a number or NULL.
+  const numericColumns = result.columns.map((_, index) => result.rows.some((row) => typeof row[index] === "number") && result.rows.every((row) => row[index] === null || typeof row[index] === "number"));
   return (
     <div class="sql-result">
       <p class="sql-rowcount">
@@ -136,7 +138,7 @@ function StatementOutput({ result, label }: { result: StatementResult; label: st
             <thead>
               <tr>
                 {result.columns.map((column, index) => (
-                  <th key={index} scope="col">
+                  <th key={index} scope="col" class={numericColumns[index] ? "sql-number" : undefined}>
                     {column}
                   </th>
                 ))}

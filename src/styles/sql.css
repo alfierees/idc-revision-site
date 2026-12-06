@@ -27,7 +27,6 @@
 .sql-table {
   border-collapse: collapse;
   width: max-content;
-  min-width: 100%;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   line-height: 1.45;
@@ -50,7 +49,8 @@
   color: var(--color-ink-soft);
 }
 .sql-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-paper-deep) 45%, transparent); }
-.sql-table td.sql-number { text-align: right; font-variant-numeric: tabular-nums; }
+.sql-table td.sql-number,
+.sql-table th.sql-number { text-align: right; font-variant-numeric: tabular-nums; }
 .sql-table td.sql-null,
 .sql-table td.sql-blob { color: var(--color-ink-faint); font-style: italic; }
 
