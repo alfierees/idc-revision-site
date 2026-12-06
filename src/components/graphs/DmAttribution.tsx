@@ -34,7 +34,7 @@ const STAGE_COLOR: Record<FunnelStage, keyof typeof MARKER> = {
 
 const texPercent = (share: number) => percentLabel(share).replace("%", "\\%");
 
-function modelTex(model: ModelKey | null, length: number): string {
+function modelTex(model: ModelKey | null, length: number, narrow: boolean): string {
   if (model === null) return "\\text{credit}_1 + \\text{credit}_2 + \\dots + \\text{credit}_n = 100\\%";
   if (length === 1) return "\\text{one touchpoint: credit} = 100\\%";
   if (model === "first-click") return "\\text{credit}_{\\text{first}} = 100\\%,\\ \\text{the rest } 0\\%";
@@ -47,7 +47,8 @@ function modelTex(model: ModelKey | null, length: number): string {
   }
   const weights = Array.from({ length }, (_, index) => Math.pow(2, index));
   const weightSum = weights.reduce((sum, weight) => sum + weight, 0);
-  return `\\text{weights } ${weights.join(":")} \\Rightarrow \\text{last} = \\tfrac{${weights[length - 1]}}{${weightSum}} = ${texPercent(weights[length - 1] / weightSum)}`;
+  const lastShare = `\\tfrac{${weights[length - 1]}}{${weightSum}} = ${texPercent(weights[length - 1] / weightSum)}`;
+  return narrow ? `${weights.join(":")} \\Rightarrow ${lastShare}` : `\\text{weights } ${weights.join(":")} \\Rightarrow \\text{last} = ${lastShare}`;
 }
 
 function stepNote(step: number, exploreModel: ModelKey, length: number): string {
@@ -135,7 +136,7 @@ export default function DmAttribution(): VNode {
     <SketchGraph
       sketch={sketch}
       note={stepNote(step, exploreModel, journeyLength)}
-      tex={modelTex(model, length)}
+      tex={modelTex(model, length, narrow)}
       ariaLabel={ariaLabel}
       footnote="Journey: Fig. 4 of Buhalis & Volchek (2021), the lec-02a reading (it also shows a social-media video ad, an agency visit and a phone chat that are not joined to the path, so they are left out). The course only says time-decay gives more weight closer to conversion; halving per step is an illustrative choice."
       explore={

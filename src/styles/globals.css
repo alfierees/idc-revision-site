@@ -1198,6 +1198,11 @@ a.subject-opt:hover { background: color-mix(in srgb, var(--color-accent) 8%, tra
 .attr-table abbr { text-decoration: none; }
 .attr-caption { caption-side: top; text-align: left; font: 600 12.5px var(--font-ui); color: var(--color-ink-soft); padding-bottom: 4px; }
 .attr-table .attr-col-on { background: rgba(226, 75, 74, 0.12); font-weight: 700; }
+@media (max-width: 480px) {
+  .attr-table { font-size: 12px; }
+  .attr-table th, .attr-table td { padding: 3px 5px; }
+  .attr-table th[scope="row"] { white-space: normal; min-width: 5.5em; }
+}
 .xl-table td.xl-hit { font-weight: 700; outline: 2px solid #1D9E75; outline-offset: -2px; }
 .xl-table td.xl-col-lookup.xl-hit { outline-color: #378ADD; }
 .xl-dropped td { color: var(--color-ink-faint); font-style: italic; background: none; }
