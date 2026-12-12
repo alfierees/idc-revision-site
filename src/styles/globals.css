@@ -1178,6 +1178,65 @@ a.subject-opt:hover { background: color-mix(in srgb, var(--color-accent) 8%, tra
 }
 @keyframes sk-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* ---- Excel lookup explorer (graphs/ExcelLookup.tsx) ----
+   A spreadsheet-like table plus one result card per function. Blue = the
+   column searched, green = the column returned (same washes as the sketches). */
+.xl .sk-top { display: flex; flex-direction: column; gap: 10px; }
+.xl .sk-note { font-size: 21px; min-height: 2.4em; margin-top: 4px; }
+.xl-input { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 600 12.5px var(--font-ui); color: var(--color-ink); }
+.xl-input input {
+  font: 14px var(--font-mono); color: var(--color-ink); background: var(--color-paper);
+  border: 1px solid var(--color-rule-strong); border-radius: 6px; padding: 5px 9px; width: 13em; max-width: 100%;
+  white-space: pre;
+}
+.xl-input input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.xl-chip-on, .xl-chip-on:hover { color: var(--color-accent); border: 1px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.xl-row { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.xl-label { font: 600 12.5px var(--font-ui); color: var(--color-ink); }
+.xl .graph-slider { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 12.5px var(--font-ui); color: var(--color-ink-soft); }
+.xl .graph-slider input[type="range"] { flex: 1 1 160px; max-width: 320px; }
+.xl-table-wrap { overflow-x: auto; margin-top: 6px; }
+.xl-table { border-collapse: collapse; font: 13px var(--font-ui); color: var(--color-ink); width: 100%; max-width: 520px; }
+.xl-table-small { width: auto; }
+.xl-table th, .xl-table td { border: 1px solid var(--color-rule); padding: 3px 8px; text-align: left; white-space: nowrap; }
+.xl-table .xl-num { text-align: right; font-variant-numeric: tabular-nums; }
+.xl-letter, .xl-rownum, .xl-corner { background: var(--color-paper-deep); color: var(--color-ink-muted); font: 600 11.5px var(--font-ui); text-align: center !important; }
+.xl-rownum { width: 2.6em; }
+.xl-headrow td { font-weight: 600; }
+.xl-col-lookup { background: rgba(55, 138, 221, 0.1); }
+.xl-col-return { background: rgba(29, 158, 117, 0.1); }
+.xl-letter.xl-col-lookup { color: #2a6fb5; }
+.xl-letter.xl-col-return { color: #167a5b; }
+.xl-matched td { background-color: rgba(239, 159, 39, 0.16); }
+.xl-matched td.xl-col-lookup { background-color: rgba(55, 138, 221, 0.24); }
+.xl-matched td.xl-col-return { background-color: rgba(29, 158, 117, 0.26); }
+.xl-matched .xl-rownum { background: rgba(239, 159, 39, 0.3); color: var(--color-ink); }
+.xl-table td.xl-hit { font-weight: 700; outline: 2px solid #1D9E75; outline-offset: -2px; }
+.xl-table td.xl-col-lookup.xl-hit { outline-color: #378ADD; }
+.xl-dropped td { color: var(--color-ink-faint); font-style: italic; background: none; }
+.xl-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font: 12px var(--font-ui); color: var(--color-ink-muted); margin: 6px 0 0; }
+.xl-swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--color-rule-strong); border-radius: 2px; margin-left: 6px; }
+.xl-swatch:first-child { margin-left: 0; }
+.xl-swatch.xl-col-lookup { background: rgba(55, 138, 221, 0.35); }
+.xl-swatch.xl-col-return { background: rgba(29, 158, 117, 0.35); }
+.xl-bands { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.xl-bandnote { flex: 1 1 220px; font: 14px/1.45 var(--font-body); color: var(--color-ink-soft); margin: 6px 0 0; }
+.xl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 14px; }
+.xl-card { border: 1px solid var(--color-rule); border-top: 3px solid var(--color-status-done); border-radius: 8px; padding: 9px 11px 10px; background: var(--color-paper); min-width: 0; }
+.xl-card-error { border-top-color: var(--color-status-wrong); background: color-mix(in srgb, var(--color-status-wrong-bg) 45%, var(--color-paper)); }
+.xl-card-name { font: 700 12px var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-ink-soft); }
+.xl-formula { display: block; font: 12px/1.4 var(--font-mono); color: var(--color-ink); overflow-wrap: anywhere; margin: 5px 0 4px; background: none; padding: 0; }
+.xl-result { font: 700 22px var(--font-ui); font-variant-numeric: tabular-nums; color: var(--color-status-done); }
+.xl-card-error .xl-result { color: var(--color-status-wrong); }
+.xl-why { font: 13px/1.45 var(--font-body); color: var(--color-ink-soft); margin: 4px 0 0; }
+.xl-check { display: flex; align-items: center; gap: 7px; font: 12.5px var(--font-ui); color: var(--color-ink-soft); margin-top: 10px; cursor: pointer; }
+.xl-check input { accent-color: var(--color-accent); }
+.xl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 520px) {
+  .xl .sk-note { font-size: 19px; }
+  .xl-table th, .xl-table td { padding: 3px 5px; font-size: 12px; }
+}
+
 @media (max-width: 520px) {
   .sk { padding: 14px 12px 12px; border-radius: 10px; }
   .sk-note { font-size: 21px; }

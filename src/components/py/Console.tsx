@@ -26,7 +26,7 @@ const NAME_RE = /name '(\w+)' is not defined/;
 /** Runs a program with interactive input(): when the program asks for input
  * the run pauses, the student types a line, and the program reruns from the
  * start with all typed lines queued (same seed, so random is repeatable). */
-export function useProgram(findPrelude?: PreludeFinder) {
+export function useProgram(findPrelude?: PreludeFinder, options: { notebook?: boolean } = {}) {
   const [state, setState] = useState<ProgramState>(IDLE);
   const session = useRef({ code: "", stdin: [] as string[], prelude: "", used: [] as string[], token: 0, seed: 0 });
 
@@ -45,7 +45,7 @@ export function useProgram(findPrelude?: PreludeFinder) {
     }));
     for (let attempt = 0; attempt < 8; attempt++) {
       const res: RunResult = await py().run(
-        { code: s.code, stdin: s.stdin, prelude: s.prelude, seed: s.seed },
+        { code: s.code, stdin: s.stdin, prelude: s.prelude, seed: s.seed, notebook: options.notebook },
         {
           onOut: stream ? (t) => live() && setState((p) => ({ ...p, stdout: p.stdout + t, loading: undefined })) : undefined,
           onStatus: (t) => live() && setState((p) => ({ ...p, loading: t })),

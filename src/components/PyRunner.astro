@@ -1,13 +1,13 @@
 ---
 // Makes the Python examples on a page runnable (see src/lib/pyrun/mount.ts).
 // Renders nothing for courses without Python.
-import { hasPython } from "../lib/pyrun/subjects";
+import { hasRunnablePython } from "../lib/pyrun/subjects";
 import "../styles/py.css";
 interface Props {
   subject: string;
 }
 const { subject } = Astro.props;
-const on = hasPython(subject);
+const on = hasRunnablePython(subject);
 ---
 {on && <div id="py-runner" data-subject={subject} hidden></div>}
 {on && (

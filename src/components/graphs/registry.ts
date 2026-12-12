@@ -91,9 +91,12 @@ import SqlJoins from "./SqlJoins";
 import SqlGroupBy from "./SqlGroupBy";
 // legal & tax explainers
 import LegalCapTable from "./LegalCapTable";
+import AccountingSafeCapTable from "./AccountingSafeCapTable";
 import LegalEsopTimeline from "./LegalEsopTimeline";
 // data science explainers
 import DsPrecisionRecall from "./DsPrecisionRecall";
+// Excel for Data Analysis
+import ExcelLookup from "./ExcelLookup";
 import MathsBGlobalExtrema from "./MathsBGlobalExtrema";
 import MathsBFenceOptimum from "./MathsBFenceOptimum";
 import MathsBLogInverse from "./MathsBLogInverse";
@@ -245,8 +248,10 @@ export const GRAPHS: Record<string, ComponentType<any>> = {
   "sql-joins": SqlJoins,
   "sql-group-by": SqlGroupBy,
   "legal-cap-table": LegalCapTable,
+  "accounting-safe-cap-table": AccountingSafeCapTable,
   "legal-esop-timeline": LegalEsopTimeline,
   "ds-precision-recall": DsPrecisionRecall,
+  "excel-lookup": ExcelLookup,
   // maths B explainers
   "mathsb-global-extrema": MathsBGlobalExtrema,
   "mathsb-fence-optimum": MathsBFenceOptimum,

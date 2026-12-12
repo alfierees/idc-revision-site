@@ -2,14 +2,14 @@
 import Layout from "../../../../components/Layout.astro";
 import PageHead from "../../../../components/PageHead.astro";
 import { getCollection } from "astro:content";
-import { PY_SUBJECTS } from "../../../../lib/pyrun/subjects";
+import { PRACTICE_SUBJECTS } from "../../../../lib/pyrun/subjects";
 import { exercisesFor, lectureRefs } from "../../../../lib/pyrun/practice-data";
 import { KIND_LABEL, LEVEL_LABEL } from "../../../../lib/pyrun/practice";
 import { entrySlug } from "../../../../lib/entry-slug";
 import "../../../../styles/py.css";
 
 export function getStaticPaths() {
-  return [...PY_SUBJECTS].map((subject) => ({ params: { subject } }));
+  return [...PRACTICE_SUBJECTS].map((subject) => ({ params: { subject } }));
 }
 
 const subjectSlug = Astro.params.subject!;

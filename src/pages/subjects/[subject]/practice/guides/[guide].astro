@@ -4,14 +4,14 @@ import PracticeSidebar from "../../../../../components/py/PracticeSidebar.astro"
 import HoverPreview from "../../../../../components/HoverPreview.astro";
 import PyRunner from "../../../../../components/PyRunner.astro";
 import { getCollection } from "astro:content";
-import { hasPython } from "../../../../../lib/pyrun/subjects";
+import { hasPractice } from "../../../../../lib/pyrun/subjects";
 import { entrySlug } from "../../../../../lib/entry-slug";
 import { renderMarkdownString } from "../../../../../lib/render-markdown-string";
 import { buildLinkMap } from "../../../../../lib/known-links";
 import "../../../../../styles/py.css";
 
 export async function getStaticPaths() {
-  const all = await getCollection("practice-guides", (g) => hasPython(g.data.subject));
+  const all = await getCollection("practice-guides", (g) => hasPractice(g.data.subject));
   return all.map((g) => ({ params: { subject: g.data.subject, guide: entrySlug(g.id) }, props: { entry: g } }));
 }
 

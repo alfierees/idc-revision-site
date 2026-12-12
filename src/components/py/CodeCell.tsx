@@ -10,16 +10,20 @@ interface Props {
   html: string;
   lang: string;
   findPrelude?: PreludeFinder;
+  /** Show the last line's value after a run, as a notebook does. */
+  notebook?: boolean;
+  /** Offer "open in scratchpad" (only courses with a Practice section have one). */
+  scratchpad?: boolean;
 }
 
 // A code example in a lecture/paper, made runnable: Run, Step through, Edit,
 // Reset. Replaces the static .codeblock in place and keeps its look.
-export default function CodeCell({ code, html, lang, findPrelude }: Props) {
+export default function CodeCell({ code, html, lang, findPrelude, notebook = false, scratchpad = true }: Props) {
   const [editing, setEditing] = useState(false);
   const [src, setSrc] = useState(code);
   const [resetKey, setResetKey] = useState(0);
   const [stepping, setStepping] = useState(false);
-  const prog = useProgram(findPrelude);
+  const prog = useProgram(findPrelude, { notebook });
   const running = prog.state.status === "running";
   const changed = src !== code;
 
@@ -40,21 +44,23 @@ export default function CodeCell({ code, html, lang, findPrelude }: Props) {
             <button type="button" class="py-btn" onClick={() => setStepping((s) => !s)} onPointerEnter={() => py().warm()} aria-pressed={stepping}>
               Step through
             </button>
-            <button
-              type="button"
-              class="py-btn"
-              title="Open this code in the scratchpad"
-              onClick={() => {
-                const subject = document.documentElement.dataset.pySubject;
-                if (!subject) return;
-                try {
-                  sessionStorage.setItem("idc-py:scratchpad-handoff", src);
-                } catch {}
-                location.href = `/subjects/${subject}/practice/scratchpad`;
-              }}
-            >
-              ↗ Scratchpad
-            </button>
+            {scratchpad && (
+              <button
+                type="button"
+                class="py-btn"
+                title="Open this code in the scratchpad"
+                onClick={() => {
+                  const subject = document.documentElement.dataset.pySubject;
+                  if (!subject) return;
+                  try {
+                    sessionStorage.setItem("idc-py:scratchpad-handoff", src);
+                  } catch {}
+                  location.href = `/subjects/${subject}/practice/scratchpad`;
+                }}
+              >
+                ↗ Scratchpad
+              </button>
+            )}
             {!editing ? (
               <button type="button" class="py-btn" onClick={() => setEditing(true)}>
                 Edit

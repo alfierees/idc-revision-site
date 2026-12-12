@@ -10,7 +10,7 @@ import HeaderAccount from "./account/HeaderAccount";
 import SignInNudge from "./account/SignInNudge";
 import { PROGRESS_UI_ENABLED } from "../lib/progress/flags";
 import { activeSection, visibleSections } from "../lib/nav";
-import { hasPython } from "../lib/pyrun/subjects";
+import { hasPractice } from "../lib/pyrun/subjects";
 
 interface Props {
   title?: string;
@@ -41,13 +41,15 @@ const tabs: { id: string; label: string }[] = [
   { id: "problem-sets", label: "Problem Sets" },
   { id: "past-papers",  label: "Past Papers" },
 ];
-// Courses with runnable Python get a Practice section (exercises, scratchpad, projects).
-if (hasPython(subject)) tabs.splice(1, 0, { id: "practice", label: "Practice" });
+// Courses with practice content get a Practice section (exercises, scratchpad, projects).
+if (hasPractice(subject)) tabs.splice(1, 0, { id: "practice", label: "Practice" });
 const section = active ?? "dictionary";
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Mida A/B testing: must stay first after charset, not deferred, so variants apply before first paint. Do not edit the host or key. -->
+    <script type="text/javascript" async src="https://cdn.mida.so/js/optimize.js?key=w4xzAaNEd5gOQRVy9G2p7g"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -112,7 +114,7 @@ const section = active ?? "dictionary";
                   <p class="subject-pop-label">{currentGroup ? currentGroup.semester.label : "Switch course"}</p>
                   {(currentGroup?.live ?? []).map((s) => (
                     <a
-                      href={`/subjects/${s.slug}/${section === "practice" && !hasPython(s.slug) ? "lectures" : section}`}
+                      href={`/subjects/${s.slug}/${section === "practice" && !hasPractice(s.slug) ? "lectures" : section}`}
                       class={`subject-opt ${s.slug === subject ? "current" : ""}`}
                       role="menuitem"
                       aria-current={s.slug === subject ? "page" : undefined}

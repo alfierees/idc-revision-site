@@ -17,8 +17,10 @@ import Layout from "../components/Layout.astro";
       <p>Here is what the site records about visits, whether or not you sign in.</p>
       <ul>
         <li><strong>Analytics.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
-        <li><strong>No analytics cookies.</strong> Nothing is stored on your device for analytics. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address. Analytics never knows who you are, even when you're signed in.</li>
-        <li><strong>What you type.</strong> It never records what you type, what you click or your screen. No session recordings, no surveys.</li>
+        <li><strong>No analytics cookies.</strong> PostHog stores nothing on your device. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address.</li>
+        <li><strong>Testing page versions.</strong> I use Mida to try out different versions of some pages and see which works better. It sets one cookie holding a random visitor ID, so you keep seeing the same version. It records which version you saw and whether you did the thing being tested, such as clicking a button. It does not collect your name or email.</li>
+        <li><strong>Not linked to your account.</strong> Neither service is told who you are, even when you're signed in.</li>
+        <li><strong>What you type.</strong> Neither service records what you type or your screen. No session recordings, no surveys.</li>
         <li><strong>Visit counts.</strong> Vercel Web Analytics, run by the site's host, also counts visits in a similar cookieless way.</li>
       </ul>
 

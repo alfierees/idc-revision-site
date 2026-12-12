@@ -1,48 +1,25 @@
 // Turns the static Python examples on a page into runnable CodeCells, and
 // mounts ```pyexercise blocks as test-checked exercises. Runs on pages of the
-// courses listed in PY_SUBJECTS (see PyRunner.astro). Problem-set and
+// courses listed in PY_SUBJECTS (see PyRunner.astro); a course with a
+// `runnable` list only gets Run buttons on those examples, and the others
+// stay static (with a one-line reason when one is obvious). Problem-set and
 // past-paper solutions are added to the DOM only when opened, so a
 // MutationObserver picks those up too.
 import { h, render } from "preact";
 import CodeCell from "../../components/py/CodeCell";
 import type { PreludeFinder } from "../../components/py/Console";
+import { blockId } from "./block-id";
+import { preludeFor, staticReason } from "./prelude";
+import { pySettings, type PySubjectSettings } from "./subjects";
 
 const PY_LANGS = new Set(["python", "py", "python3"]);
 const cells: { el: Element; code: string }[] = [];
 
-function defines(code: string, name: string): boolean {
-  const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(
-    [
-      `^\\s*(?:async\\s+)?def\\s+${n}\\s*\\(`,
-      `^\\s*class\\s+${n}\\b`,
-      `^${n}\\s*(?:,[^=\\n]*)?=(?!=)`,
-      `^(?:\\w+\\s*,\\s*)+${n}\\s*=(?!=)`,
-      `^\\s*import\\s+(?:[\\w.]+\\s*,\\s*)*${n}\\b`,
-      `^\\s*import\\s+[\\w.]+\\s+as\\s+${n}\\b`,
-      `^\\s*from\\s+[\\w.]+\\s+import\\s+.*\\b${n}\\b`,
-      `^for\\s+(?:\\w+\\s*,\\s*)*${n}\\b`,
-    ].join("|"),
-    "m",
-  );
-  return re.test(code);
-}
-
 /** For the cell at `el`: earlier cells (in page order) that define the names. */
 function preludeFinder(el: Element): PreludeFinder {
   return (name, already) => {
-    const before = cells.filter((c) => c.el !== el && c.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const pick = new Set<number>();
-    for (const n of [...already, name]) {
-      for (let k = before.length - 1; k >= 0; k--) {
-        if (defines(before[k].code, n)) {
-          pick.add(k);
-          break;
-        }
-      }
-    }
-    if (!pick.size || ![...pick].some((k) => defines(before[k].code, name))) return null;
-    return [...pick].sort((a, b) => a - b).map((k) => before[k].code).join("\n\n");
+    const earlier = cells.filter((c) => c.el !== el && c.el.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return preludeFor(earlier.map((c) => c.code), name, already);
   };
 }
 
@@ -58,18 +35,44 @@ function inMcqPrompt(block: Element): boolean {
   return !!card?.querySelector(':scope > astro-island[component-url*="McQuestion"], :scope > .mc');
 }
 
-function mountCells(root: ParentNode) {
-  const blocks = Array.from(root.querySelectorAll(".codeblock:not(.pycell-box)")).filter((b) => PY_LANGS.has(langOf(b)));
+/** Leave an example static, saying why when the reason is obvious. */
+function keepStatic(block: Element, code: string) {
+  block.classList.add("py-static");
+  const reason = staticReason(code);
+  if (!reason) return;
+  const note = document.createElement("p");
+  note.className = "py-static-note";
+  const escaped = reason.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  note.innerHTML = escaped.replace(/`([^`]+)`/g, "<code>$1</code>");
+  block.after(note);
+}
+
+function mountCells(root: ParentNode, settings: PySubjectSettings) {
+  const blocks = Array.from(root.querySelectorAll(".codeblock:not(.pycell-box):not(.py-static)")).filter((b) => PY_LANGS.has(langOf(b)));
   for (const block of blocks) {
     if (!block.isConnected || block.closest(".pycell") || inMcqPrompt(block)) continue;
     const codeEl = block.querySelector("pre > code");
     if (!codeEl) continue;
     const code = (codeEl.textContent ?? "").replace(/\n$/, "");
+    if (settings.runnable && !(blockId(code) in settings.runnable)) {
+      keepStatic(block, code);
+      continue;
+    }
     const host = document.createElement("div");
     host.className = "pycell-host";
     block.replaceWith(host);
     cells.push({ el: host, code });
-    render(h(CodeCell, { code, html: codeEl.innerHTML, lang: langOf(block), findPrelude: preludeFinder(host) }), host);
+    render(
+      h(CodeCell, {
+        code,
+        html: codeEl.innerHTML,
+        lang: langOf(block),
+        findPrelude: preludeFinder(host),
+        notebook: settings.notebook,
+        scratchpad: settings.practice,
+      }),
+      host,
+    );
   }
 }
 
@@ -88,10 +91,12 @@ async function mountExercises(root: ParentNode) {
 }
 
 export function mountPython(subject: string) {
+  const settings = pySettings(subject);
+  if (!settings) return;
   document.documentElement.dataset.pySubject = subject;
   const scan = (root: ParentNode) => {
     mountExercises(root);
-    mountCells(root);
+    mountCells(root, settings);
   };
   scan(document);
   new MutationObserver((mutations) => {
