@@ -13,17 +13,36 @@ import Layout from "../components/Layout.astro";
         <li><strong>Removal on request.</strong> If you teach one of these courses and want any material changed or taken down, email me at <a href="mailto:alfiejrees1@gmail.com?subject=IDC%20Revision%20content">alfiejrees1@gmail.com</a> and I will remove it.</li>
       </ul>
 
-      <h2>Privacy</h2>
-      <p>Here is what the site does and does not keep.</p>
+      <h2>How the site is used</h2>
+      <p>Here is what the site records about visits, whether or not you sign in.</p>
       <ul>
-        <li><strong>How the site is used.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
+        <li><strong>Analytics.</strong> I use PostHog, an analytics service, on its EU servers. It records the pages you open, how long you stay on each and how far down you scroll, the site you came from, your rough location (country and city), and your device type, operating system and browser. It also records errors, and a few practice events: when you mark a question as done, wrong or skipped, when you answer a multiple choice question and whether you got it right, and when you mark a lecture as read. I use this to see which pages people find useful.</li>
         <li><strong>No analytics cookies.</strong> PostHog stores nothing on your device. A visitor is recognised for the day by a code made from the request, which is thrown away daily, and your IP address is not kept. These requests go through this site's own address.</li>
         <li><strong>Testing page versions.</strong> I use Mida to try out different versions of some pages and see which works better. It sets one cookie holding a random visitor ID, so you keep seeing the same version. It records which version you saw and whether you did the thing being tested, such as clicking a button. It does not collect your name or email.</li>
+        <li><strong>Not linked to your account.</strong> Neither service is told who you are, even when you're signed in.</li>
         <li><strong>What you type.</strong> Neither service records what you type or your screen. No session recordings, no surveys.</li>
         <li><strong>Visit counts.</strong> Vercel Web Analytics, run by the site's host, also counts visits in a similar cookieless way.</li>
-        <li><strong>Your progress.</strong> The ticks, marks and streaks you see are kept in your browser's local storage on your own device. They never leave it. Clearing this site's data removes them.</li>
       </ul>
-      <p>I only see totals, never who anyone is.</p>
+
+      <h2>Your progress</h2>
+      <p><strong>Without an account,</strong> everything you tick, the lectures you mark as read and your semester are saved only in your browser on this device. No copy of them is kept anywhere else. Clearing this site's data removes them.</p>
+      <p><strong>With an account,</strong> signing in saves the following to your account, so it follows you between devices:</p>
+      <ul>
+        <li>your email address and name, from your sign-in;</li>
+        <li>each tick and lecture read, with when you made it (including a history of changes);</li>
+        <li>the days you revised, the badges you earned and the last page you opened in each course.</li>
+      </ul>
+      <p>Sign-in is handled by <a href="https://clerk.com" rel="noopener">Clerk</a>, which sets the cookies needed to keep you signed in (<a href="https://clerk.com/legal/privacy" rel="noopener">Clerk's privacy policy</a>). Your progress is stored in a Postgres database hosted by <a href="https://neon.com" rel="noopener">Neon</a> in Frankfurt.</p>
+
+      <h2>Who can see it</h2>
+      <p>Only you can see your own progress. I see course-wide totals, such as how many students got a question wrong, and only for groups of five or more students, so no one's individual activity can be picked out. I never see who anyone is.</p>
+
+      <h2>What you can do</h2>
+      <ul>
+        <li><strong>Download your data</strong> from the You page, as one file.</li>
+        <li><strong>Sign out</strong> to remove your progress from a device. It stays in your account.</li>
+        <li><strong>Delete your account</strong> from the You page. Your account and all its progress are removed straight away.</li>
+      </ul>
     </div>
   </section>
 </Layout>

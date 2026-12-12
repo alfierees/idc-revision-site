@@ -15,11 +15,16 @@
     "astro": "astro",
     "test": "vitest run",
     "verify": "tsx scripts/verify/cli.ts",
-    "ids:record": "tsx scripts/progress-ids/record.ts"
+    "ids:record": "tsx scripts/progress-ids/record.ts",
+    "db:migrate": "tsx --env-file=.env.local scripts/db/migrate.ts",
+    "db:check-views": "tsx --env-file=.env.local scripts/db/check-owner-views.ts",
+    "test:db":"node --env-file=.env.local ./node_modules/vitest/vitest.mjs run tests/db-"
   },
   "dependencies": {
     "@astrojs/mdx": "^6.0.2",
     "@astrojs/preact": "^5.1.5",
+    "@astrojs/vercel": "^10.0.8",
+    "@clerk/astro": "^4.1.29",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-python": "^6.2.1",
@@ -39,6 +44,7 @@
     "fuse.js": "^7.4.2",
     "hast-util-to-string": "^3.0.1",
     "katex": "^0.17.0",
+    "pg": "^8.23.1",
     "preact": "^10.29.2",
     "pyodide": "0.29.3",
     "rehype-katex": "^7.0.1",
@@ -55,6 +61,7 @@
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
+    "@types/pg": "^8.23.1",
     "hast-util-from-html": "2.0.3",
     "js-yaml": "^4.3.2",
     "playwright": "1.65.0",
