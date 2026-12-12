@@ -136,17 +136,24 @@ def _fresh_ns():
 
 
 def _run_prelude(prelude, ns, out):
-    """Earlier examples on the page that this one depends on: run silently."""
+    """Earlier examples on the page that this one depends on: run silently.
+    Returns (missing, failure): the name the prelude itself was missing (it
+    builds on an example further up the page), so the page can pull that one
+    in too; or, for any other error, a one-line "Type: message" so the page
+    can say an earlier example broke (e.g. one the student edited)."""
     if not prelude:
-        return
+        return None, None
     was = out.mute
     out.mute = True
     try:
         exec(compile(prelude, "<prelude>", "exec"), ns)
-    except BaseException:
-        pass
+    except NameError as e:
+        return getattr(e, "name", None), None
+    except BaseException as e:  # noqa: BLE001
+        return None, f"{type(e).__name__}: {e}".replace("`", "'")[:160]
     finally:
         out.mute = was
+    return None, None
 
 
 def _collect_figures():
@@ -199,12 +206,13 @@ def run(req_json, sink=None):
     out = Out(sink)
     ns = _fresh_ns()
     result = {"ok": True}
+    prelude_missing = prelude_failure = None
     before = set(sys.modules)
     _register_source(code)
     with _Patched(out, list(req.get("stdin") or []), req.get("interactive", True), echo=True):
         random.seed(req.get("seed", 0))
         try:
-            _run_prelude(req.get("prelude"), ns, out)
+            prelude_missing, prelude_failure = _run_prelude(req.get("prelude"), ns, out)
             if req.get("notebook"):
                 _exec_notebook(code, ns)
             else:
@@ -225,6 +233,10 @@ def run(req_json, sink=None):
             pass
         except BaseException as e:  # noqa: BLE001 - we report every error
             result = {"ok": False, "error": format_error(e)}
+    if prelude_missing:
+        result["preludeMissing"] = prelude_missing
+    if prelude_failure:
+        result["preludeFailure"] = prelude_failure
     result["stdout"] = out.getvalue()
     try:
         result["figures"] = _collect_figures()
@@ -621,10 +633,11 @@ def trace(req_json):
         return tracer
 
     result = {"ok": True}
+    prelude_missing = prelude_failure = None
     with _Patched(out, list(req.get("stdin") or []), False, echo=True):
         random.seed(req.get("seed", 0))
         try:
-            _run_prelude(req.get("prelude"), ns, out)
+            prelude_missing, prelude_failure = _run_prelude(req.get("prelude"), ns, out)
             compiled = compile(code, MAIN, "exec")
             sys.settrace(tracer)
             try:
@@ -651,6 +664,8 @@ def trace(req_json):
         "out": out.size,
     })
     result["steps"] = steps
+    if prelude_missing:
+        result["preludeMissing"] = prelude_missing
     result["stdout"] = out.getvalue()
     _clean_modules(before)
     return json.dumps(result)

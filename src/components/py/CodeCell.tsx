@@ -14,13 +14,20 @@ interface Props {
   notebook?: boolean;
   /** Offer "open in scratchpad" (only courses with a Practice section have one). */
   scratchpad?: boolean;
+  /** Told the code whenever the student edits or resets it, so later
+   * examples on the page can build on the edited version. */
+  onEdit?: (code: string) => void;
 }
 
 // A code example in a lecture/paper, made runnable: Run, Step through, Edit,
 // Reset. Replaces the static .codeblock in place and keeps its look.
-export default function CodeCell({ code, html, lang, findPrelude, notebook = false, scratchpad = true }: Props) {
+export default function CodeCell({ code, html, lang, findPrelude, notebook = false, scratchpad = true, onEdit }: Props) {
   const [editing, setEditing] = useState(false);
-  const [src, setSrc] = useState(code);
+  const [src, setSrcState] = useState(code);
+  const setSrc = (next: string) => {
+    setSrcState(next);
+    onEdit?.(next);
+  };
   const [resetKey, setResetKey] = useState(0);
   const [stepping, setStepping] = useState(false);
   const prog = useProgram(findPrelude, { notebook });

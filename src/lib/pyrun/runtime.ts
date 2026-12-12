@@ -17,6 +17,10 @@ export interface RunResult {
   error?: PyError;
   needInput?: boolean;
   prompt?: string;
+  /** The earlier code run first (the prelude) itself hit a NameError for this name. */
+  preludeMissing?: string;
+  /** The earlier code run first stopped with another error ("SyntaxError: ..."). */
+  preludeFailure?: string;
   /** set by the client when the job was stopped or timed out */
   stopped?: "user" | "timeout";
 }
