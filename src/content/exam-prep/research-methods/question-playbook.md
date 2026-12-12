@@ -66,6 +66,8 @@ tags:
 
 **Worked (Q9):** the most appropriate critique is **"an experiment as a research method is not suitable for the current study"** (a).
 
+**Practise:** 13 more cases from the lectures in [[Spot the Design Flaw]].
+
 ---
 
 ## E · A good research question, a hypothesis, a premise (Q6, Q10)
