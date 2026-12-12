@@ -269,7 +269,7 @@ questions:
 
       7. **TRUE.** Liabilities are split by timing: the slice of a loan repayable **within 12 months** is **current**; the rest is non-current.
 
-      8. **TRUE.** [[ROE|Retained earnings]] = accumulated profits **minus** all dividends declared — it's the running total of profit kept in the business.
+      8. **TRUE.** Retained earnings = accumulated profits **minus** all dividends declared — it's the running total of profit kept in the business.
 
       9. **FALSE.** A **higher** inventory turnover generally means inventory sells **faster** (more efficient), not worse — though extremes can signal stockouts. Higher is usually better, not worse.
 
