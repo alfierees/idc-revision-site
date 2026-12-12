@@ -1,4 +1,5 @@
-// CodeMirror setup for the Python boxes. Imported lazily (only when a student
+// CodeMirror setup for the Python boxes (and the SQL ones, which pass their
+// own language). Imported lazily (only when a student
 // edits code), so pages that are only read never download the editor.
 import { EditorState, StateEffect, StateField, type Extension } from "@codemirror/state";
 import {
@@ -75,7 +76,7 @@ export interface EditorHandle {
 export function createEditor(
   parent: HTMLElement,
   doc: string,
-  opts: { onChange?: (v: string) => void; onRun?: () => void; readOnly?: boolean } = {},
+  opts: { onChange?: (v: string) => void; onRun?: () => void; readOnly?: boolean; language?: Extension; label?: string } = {},
 ): EditorHandle {
   const extensions: Extension[] = [
     lineNumbers(),
@@ -88,7 +89,7 @@ export function createEditor(
     highlightActiveLine(),
     indentUnit.of("    "),
     EditorState.tabSize.of(4),
-    python(),
+    opts.language ?? python(),
     syntaxHighlighting(tint),
     theme,
     errorLine,
@@ -103,7 +104,7 @@ export function createEditor(
     EditorView.updateListener.of((u) => {
       if (u.docChanged) opts.onChange?.(u.state.doc.toString());
     }),
-    EditorView.contentAttributes.of({ "aria-label": "Python code editor", autocapitalize: "off", autocorrect: "off", spellcheck: "false" }),
+    EditorView.contentAttributes.of({ "aria-label": opts.label ?? "Python code editor", autocapitalize: "off", autocorrect: "off", spellcheck: "false" }),
   ];
   if (opts.readOnly) extensions.push(EditorState.readOnly.of(true), EditorView.editable.of(false));
   const view = new EditorView({ state: EditorState.create({ doc, extensions }), parent });
