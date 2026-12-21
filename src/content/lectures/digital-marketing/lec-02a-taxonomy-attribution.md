@@ -83,6 +83,12 @@ The taxonomy is a **second-order hierarchy**: first order = facilitating paramet
 - **Rule-based** applies predefined assumptions: e.g. **U-shape** (40% first + 40% last + 20% middle), **time-decay** (more weight the closer to conversion), **weighted/linear**. Simple, cheap, no advanced analytics — but heuristic and blind to journey dynamics.
 - **Data-driven** uses individual-level data to *empirically* determine each touchpoint's role (regressions, machine learning, cooperative game theory). More accurate, especially for long journeys.
 
+**Try it:** step through how each rule splits the credit for the paper's own health-insurance journey (Fig. 4), then shorten the journey and compare all five rules side by side.
+
+```graph
+type: dm-attribution
+```
+
 **5. Standardised vs custom (new terms proposed).** The authors propose **"standardised attribution"** (fixed/predefined computation) and **"custom attribution"** (model fitted to the specific dataset) to replace the muddled use of "rule-based," "algorithmic" and "data-driven." Custom attribution can model all events, customer heterogeneity and overlap — but is costly and sometimes performs no better than simple rules.
 
 > [!example] Reading the map (Fig. 3)

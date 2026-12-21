@@ -97,6 +97,8 @@ import LegalEsopTimeline from "./LegalEsopTimeline";
 import DsPrecisionRecall from "./DsPrecisionRecall";
 // Excel for Data Analysis
 import ExcelLookup from "./ExcelLookup";
+// Digital Marketing
+import DmAttribution from "./DmAttribution";
 import MathsBGlobalExtrema from "./MathsBGlobalExtrema";
 import MathsBFenceOptimum from "./MathsBFenceOptimum";
 import MathsBLogInverse from "./MathsBLogInverse";
@@ -252,6 +254,7 @@ export const GRAPHS: Record<string, ComponentType<any>> = {
   "legal-esop-timeline": LegalEsopTimeline,
   "ds-precision-recall": DsPrecisionRecall,
   "excel-lookup": ExcelLookup,
+  "dm-attribution": DmAttribution,
   // maths B explainers
   "mathsb-global-extrema": MathsBGlobalExtrema,
   "mathsb-fence-optimum": MathsBFenceOptimum,
