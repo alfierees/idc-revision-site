@@ -17,6 +17,21 @@ export interface PySubjectSettings {
    * tests/runnable-blocks.test.ts checks each listed example still exists
    * and runs cleanly. */
   runnable?: Record<string, string>;
+  /** Setup cells that can't run as written (they import a library the
+   * browser doesn't have) but that runnable examples further down build on.
+   * Keyed by blockId() of the setup cell, which stays read-only. `code` runs
+   * in its place when a later example needs a name it defines; it must be the
+   * original's own lines with the unavailable ones left out (the test checks
+   * this), and it is shown under the cell, so nothing changes silently.
+   * `note` says why the cell is read-only. */
+  standIns?: Record<string, { code: string; note: string }>;
+  /** One-line reasons for read-only examples whose reason isn't visible in
+   * their own code (e.g. they use a library imported in an earlier cell).
+   * Keyed by blockId(). */
+  notes?: Record<string, string>;
+  /** Later examples use earlier ones as the student edited them, as a
+   * notebook would (edit the clean-up cell, rerun the model cell). */
+  liveEdits?: boolean;
 }
 
 export const PY_SUBJECTS: Record<string, PySubjectSettings> = {
@@ -35,6 +50,41 @@ export const PY_SUBJECTS: Record<string, PySubjectSettings> = {
       "84d9bc23": "lecture 7 · the plate image as a matrix",
       "4d1705d7": "lecture 7 · edge filter convolution",
       "03be57dd": "lecture 8 · forward pass by hand",
+    },
+  },
+  // The course's Python is the exam notebook (loan_pipeline.ipynb), quoted
+  // cell by cell on the exam-prep code walkthrough. The cells that need only
+  // numpy, pandas and scikit-learn run; keras and plotly don't exist in the
+  // browser, so the neural network and the charts stay read-only.
+  "machine-learning": {
+    practice: false,
+    notebook: true,
+    liveEdits: true,
+    runnable: {
+      "4b9c5808": "loan pipeline · cell 3, load_data()",
+      "29c71fa9": "loan pipeline · cell 6, clean",
+      cef04101: "loan pipeline · cell 8, split",
+      "60f4d94f": "loan pipeline · cell 10, random forest",
+    },
+    standIns: {
+      "2b751ed8": {
+        note: "Read-only: this setup cell imports `keras` (for the neural network) and `plotly` (for the charts), which don't run in the browser. The cells below that need only numpy, pandas and scikit-learn still run: when they need this cell, the site runs these lines of it instead, with the same seed.",
+        code: [
+          "import numpy as np",
+          "import pandas as pd",
+          "from sklearn.model_selection import train_test_split",
+          "from sklearn.preprocessing import StandardScaler",
+          "from sklearn.ensemble import RandomForestClassifier",
+          "from sklearn.metrics import accuracy_score",
+          "",
+          "rng = np.random.default_rng(7)",
+        ].join("\n"),
+      },
+    },
+    notes: {
+      "1b3ffa57": "Read-only: this cell draws its chart with `plotly`, which doesn't run in the browser.",
+      "54f7e8ea": "Read-only: this cell trains the `keras` neural network, which doesn't run in the browser.",
+      "67fc6990": "Read-only: this cell needs the neural network's accuracy (`acc_nn`) and draws with `plotly`; neither runs in the browser.",
     },
   },
 };

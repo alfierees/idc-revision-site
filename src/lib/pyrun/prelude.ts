@@ -39,6 +39,25 @@ export function preludeFor(earlier: string[], name: string, already: string[]): 
   return [...pick].sort((a, b) => a - b).map((k) => earlier[k]).join("\n\n");
 }
 
+const NAME_ERROR_RE = /name '(\w+)' is not defined/;
+
+/** After a run, the name to look up among the earlier examples, or undefined
+ * to stop and show the result. Normally the name the example itself was
+ * missing. When that name was already pulled in but the earlier example that
+ * defines it couldn't run because it needs something further up the page
+ * (`preludeMissing`, reported by the harness), that name instead, so chains
+ * like split -> clean -> load data resolve one link per run. */
+export function nextMissing(
+  result: { error?: { type: string; message: string }; preludeMissing?: string },
+  used: string[],
+): string | undefined {
+  const own = result.error?.type === "NameError" ? result.error.message.match(NAME_ERROR_RE)?.[1] : undefined;
+  if (!own) return undefined;
+  if (!used.includes(own)) return own;
+  const further = result.preludeMissing;
+  return further && !used.includes(further) ? further : undefined;
+}
+
 const DATA_FILE_RE = /\bread_(?:csv|excel|json|parquet|table)\(\s*(?:os\.path\.join\([^)]*?,\s*)?["']([^"']+)["']/g;
 const UNAVAILABLE_MODULES = ["tensorflow", "keras", "torch", "gradio", "kagglehub", "nltk"];
 

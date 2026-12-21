@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { py, type PyError, type RunResult } from "../../lib/pyrun/runtime";
 import { hintFor } from "../../lib/pyrun/hints";
+import { nextMissing } from "../../lib/pyrun/prelude";
 
 export interface ProgramState {
   status: "idle" | "running" | "waiting" | "done";
@@ -20,8 +21,6 @@ const IDLE: ProgramState = { status: "idle", stdout: "", figures: [] };
 /** Earlier code on the page that defines `name`, for snippets that build on
  * previous ones. Returns code to run silently first, or null. */
 export type PreludeFinder = (name: string, already: string[]) => string | null;
-
-const NAME_RE = /name '(\w+)' is not defined/;
 
 /** Runs a program with interactive input(): when the program asks for input
  * the run pauses, the student types a line, and the program reruns from the
@@ -52,8 +51,8 @@ export function useProgram(findPrelude?: PreludeFinder, options: { notebook?: bo
         },
       );
       if (!live()) return;
-      const missing = res.error?.type === "NameError" ? res.error.message.match(NAME_RE)?.[1] : undefined;
-      if (missing && findPrelude && !s.used.includes(missing)) {
+      const missing = nextMissing(res, s.used);
+      if (missing && findPrelude) {
         const extra = findPrelude(missing, s.used);
         if (extra != null) {
           s.used.push(missing);
@@ -61,9 +60,11 @@ export function useProgram(findPrelude?: PreludeFinder, options: { notebook?: bo
           continue;
         }
       }
-      const note = s.used.length
+      let note = s.used.length
         ? `This example builds on earlier code on the page (it uses ${s.used.map((n) => `\`${n}\``).join(", ")}), so that ran silently first.`
         : undefined;
+      if (note && res.error && res.preludeFailure)
+        note += ` That earlier code stopped with \`${res.preludeFailure}\` (if you edited it, check or reset it), so this example is missing what it defines.`;
       if (res.stopped) {
         setState((p) => ({ ...p, status: "done", stopped: res.stopped, loading: undefined, note }));
       } else if (res.needInput) {
