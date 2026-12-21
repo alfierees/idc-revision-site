@@ -267,7 +267,7 @@ questions:
 
       9. **FALSE.** An increase in receivables means revenue was booked but **cash not yet collected**, so it **reduces** operating cash flow (a working-capital *use* of cash).
 
-      10. **FALSE.** [[ROE|Retained earnings]] is an **equity** line on the **balance sheet**. The income statement ends at **net income**, which then flows *into* retained earnings.
+      10. **FALSE.** Retained earnings is an **equity** line on the **balance sheet**. The income statement ends at **net income**, which then flows *into* retained earnings.
 
       > [!tip] How this is marked
       > The **justification** earns the marks — e.g. "False — buying equipment is an investing activity," not just "False."
