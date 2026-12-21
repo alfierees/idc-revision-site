@@ -199,23 +199,23 @@ $$
 > [!success] Answer (AI-written)
 > $-1$. (The same limit as $x\to+\infty$ would be $+1$: only the sign of $x$ changes.)
 
-### f. Tangent lines of composites of $f$ (printed label f; the key calls it "d")
+### f. Tangent lines of composites of $f$
 
 **Data.** $f$ is differentiable, and: the tangent slope at $x=0$ is $1$; the graph meets the $y$-axis at $y=2$; the graph goes through $(1,3)$.
 
 i. For $y_2=f(2x)$, find the equation of the tangent line at $x=0$.
 ii. For $y_1=f(x^2+1)$, find the equation of the tangent line at $x=0$.
 
-The key says this is Exercise 9, Question 4. The data and both functions match [[PS_09-Piecewise Differentiability, Marginal Functions & Inequalities]] (Q4).
+> [!success] Answer (the key via Exercise 9 Q4)
+> i. $y=2x+2$. ii. $y=3$.
+
+The exam prints this part as "f"; the key calls it "d" and says it is Exercise 9, Question 4. The data and both functions match [[PS_09-Piecewise Differentiability, Marginal Functions & Inequalities]] (Q4).
 
 In notation the data is $f'(0)=1$, $f(0)=2$, $f(1)=3$.
 
 **i. $y_2=f(2x)$.** The point is $y_2(0)=f(0)=2$. By the chain rule $y_2'(x)=2f'(2x)$, so $y_2'(0)=2f'(0)=2$. Tangent line: $y-2=2(x-0)$.
 
 **ii. $y_1=f(x^2+1)$.** The point is $y_1(0)=f(0^2+1)=f(1)=3$. By the chain rule $y_1'(x)=f'(x^2+1)\cdot2x$, so $y_1'(0)=f'(1)\cdot0=0$ (whatever $f'(1)$ is). The tangent line is horizontal through $(0,3)$.
-
-> [!success] Answer (the key via Exercise 9 Q4)
-> i. $y=2x+2$. ii. $y=3$.
 
 > [!tip] Intuition
 > Compose first, then ask which point the inner function sends $x=0$ to: $2x\to0$ in (i), but $x^2+1\to1$ in (ii). In (ii) the inner function is flat at $x=0$ (its derivative $2x$ is $0$), which kills the slope.

@@ -190,6 +190,40 @@ function promoteQuotedDisplayMath(md: string): string {
   return output.join("\n");
 }
 
+// A line that opens with a sub-question or option label: "a. …", "(b) …",
+// "ii. …", "**c.** …", "D) …", optionally inside a blockquote/callout.
+const LABELLED_LINE = /^[ \t]{0,3}(?:>[ \t]?)*(?:\*\*)?(?:\(?(?:[a-hA-H]|i{1,3}|iv|vi{0,3}|ix|x)\)|(?:[a-hA-H]|i{1,3}|iv|vi{0,3}|ix|x)\.)(?:\*\*)?[ \t]+\S/;
+const FENCE_LINE = /^[ \t]{0,3}(?:>[ \t]?)*[ \t]{0,3}(?:`{3,}|~{3,}|\$\$)/;
+
+/**
+ * Pre-pass: papers write sub-questions and options on consecutive lines
+ * ("a. Write…\nb. For y1…\nc. …") with no blank line between, which markdown
+ * folds into one run-on paragraph. Give each labelled line a hard break in
+ * front of it (two trailing spaces on the line above) so each sits on its own
+ * line. Only joins with a plain prose line above it; lists, tables, headings,
+ * fences and display math are left alone.
+ */
+function breakLabelledLines(md: string): string {
+  const lines = md.split("\n");
+  let fenced = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (FENCE_LINE.test(lines[i])) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced || i === 0 || !LABELLED_LINE.test(lines[i])) continue;
+    const prev = lines[i - 1];
+    const prevBody = prev.replace(/^[ \t]{0,3}(?:>[ \t]?)*/, "");
+    const prevPrefix = prev.slice(0, prev.length - prevBody.length).replace(/\s/g, "");
+    const curPrefix = (/^[ \t]{0,3}((?:>[ \t]?)*)/.exec(lines[i])?.[1] ?? "").replace(/\s/g, "");
+    if (!prevBody.trim() || prevPrefix !== curPrefix) continue;
+    if (/^(?:[-*+][ \t]|\d+[.)][ \t]|\||#|\[!|<)/.test(prevBody.trimStart())) continue;
+    if (/(?: {2}|\\)$/.test(prev) || FENCE_LINE.test(prev)) continue;
+    lines[i - 1] = prev.replace(/[ \t]*$/, "  ");
+  }
+  return lines.join("\n");
+}
+
 // Private-use sentinel standing in for an escaped dollar `\$` while remark-math
 // runs. Currency written inside inline math (`$P = \$10$`, `$\Delta P = \$75$`)
 // would otherwise break: remark-math treats the `$` in `\$` as a closing
@@ -294,7 +328,7 @@ export async function renderMarkdownString(
   subject: string,
   links: LinkMap | Set<string>,
 ): Promise<string> {
-  const pre = promoteDisplayMath(protectLiteralDollars(stripBlockIds(rewriteObsidianEmbeds(md, subject))));
+  const pre = breakLabelledLines(promoteDisplayMath(protectLiteralDollars(stripBlockIds(rewriteObsidianEmbeds(md, subject)))));
   const file = await processor.process(pre);
   return rewriteWikiHrefs(String(file), subject, links);
 }

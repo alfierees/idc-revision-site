@@ -61,12 +61,14 @@ $$
 ## Elasticity
 
 $$
-E_d = \frac{\%\Delta Q^d}{\%\Delta P}, \qquad \%\Delta x = \frac{x_2 - x_1}{(x_1 + x_2)/2}
+E_d = \frac{\%\Delta Q^d}{\%\Delta P}, \qquad \%\Delta x = \frac{x_2 - x_1}{(x_1 + x_2)/2} \times 100\%
 $$
 
 $$
 P_2 = P_1 \cdot \frac{2 + x}{2 - x} \;\; (x = \%\Delta P), \qquad Q_2 = Q_1 \cdot \frac{2 + y}{2 - y} \;\; (y = \%\Delta Q), \qquad x = \frac{y}{E_d}
 $$
+
+In the $P_2$ and $Q_2$ shortcuts, $x$ and $y$ are the midpoint changes **as decimals** (20% is $0.2$, not $20$).
 
 $$
 E_I = \frac{\%\Delta Q^d}{\%\Delta I}, \qquad E_{AB} = \frac{\%\Delta Q_A}{\%\Delta P_B}, \qquad E_s = \frac{\%\Delta Q^s}{\%\Delta P}

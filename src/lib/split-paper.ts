@@ -109,6 +109,19 @@ function toBlocks(md: string): Block[] {
   return blocks;
 }
 
+// A heading that opens with a sub-part label ("c. Ruth worked exactly 6 hours",
+// "a. Values of $a$ for no solution…") is a sub-part even when its wording
+// happens to contain an answer word, unless the label is followed by nothing
+// but one ("b. Solution", "(c) Worked answer").
+const LABEL_LEAD_RE = /^(?:\(?[a-h]\)|[a-h][.)]|\(?[ivx]{1,4}\)|Q\d+[a-z])\s*[—–-]?\s*/i;
+const PURE_ANSWER_RE = /^(?:(?:the|official|worked|model|full)\s+)*(?:solutions?|answers?|working|explanation)\b\W*$/i;
+
+function isLabelledSubHeading(text: string): boolean {
+  const m = LABEL_LEAD_RE.exec(text);
+  if (!m || !SUBPART_RE.test(text)) return false;
+  return !PURE_ANSWER_RE.test(text.slice(m[0].length));
+}
+
 function isAiWarning(b: Block): boolean {
   return b.type === "blockquote" && AI_ANSWER_RE.test(b.src.trimStart());
 }
@@ -117,7 +130,7 @@ function isAnswerStart(b: Block): boolean {
   const first = b.src.trimStart();
   if (b.type === "blockquote") return ANSWER_CALLOUT_RE.test(first) || AI_ANSWER_RE.test(first);
   if (b.type === "paragraph") return ANSWER_PARA_RE.test(first);
-  if (b.type === "heading") return ANSWER_HEADING_RE.test(b.text);
+  if (b.type === "heading") return ANSWER_HEADING_RE.test(b.text) && !isLabelledSubHeading(b.text);
   return false;
 }
 
@@ -193,13 +206,24 @@ function splitParts(rawBlocks: Block[], qDepth: number): { stem: string; parts: 
   // Sub-part headings: deeper headings that aren't answer headings.
   const blocks = relocateAiWarnings(rawBlocks);
   const isSub = (b: Block) =>
-    b.type === "heading" && (b.depth ?? 0) > qDepth && !ANSWER_HEADING_RE.test(b.text) && (SUBPART_RE.test(b.text) || (b.depth ?? 0) === qDepth + 1);
+    b.type === "heading" &&
+    (b.depth ?? 0) > qDepth &&
+    (isLabelledSubHeading(b.text) || (!ANSWER_HEADING_RE.test(b.text) && (SUBPART_RE.test(b.text) || (b.depth ?? 0) === qDepth + 1)));
 
   const firstSub = blocks.findIndex(isSub);
   const firstAns = blocks.findIndex(isAnswerStart);
+  // An "AI-written answers for a, b and c" warning above the sub-parts is a
+  // disclaimer for the whole question, not the start of one answer: it stays
+  // in the stem and the sub-parts still split.
+  // Only when the parts are labelled ("a. …", "(b)") and carry their own
+  // answers; a warning above "### Trace table" still opens the one answer.
+  const firstRealAns = blocks.findIndex((b) => isAnswerStart(b) && !isAiWarning(b));
+  const disclaimer =
+    firstSub !== -1 && firstAns !== -1 && firstAns < firstSub && isAiWarning(blocks[firstAns]) &&
+    SUBPART_RE.test(blocks[firstSub].text) && firstRealAns > firstSub;
 
   // Single-part question: everything before the first answer marker is the prompt.
-  if (firstSub === -1 || (firstAns !== -1 && firstAns < firstSub)) {
+  if (firstSub === -1 || (firstAns !== -1 && firstAns < firstSub && !disclaimer)) {
     const quoted = quotedPromptLength(blocks);
     let cut = quoted > 0 && (firstAns === -1 || quoted < firstAns) ? quoted : firstAns;
     const emb = blocks.findLastIndex(isExerciseEmbed);
