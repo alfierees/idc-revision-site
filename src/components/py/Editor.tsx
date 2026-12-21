@@ -10,11 +10,13 @@ interface Props {
   /** Bumped by the parent to push `value` into the editor (e.g. Reset). */
   resetKey?: number;
   minLines?: number;
+  /** Python by default; SQL boxes pass "sql" (MySQL dialect highlighting). */
+  language?: "python" | "sql";
 }
 
 // CodeMirror, loaded on first use. Until it arrives the code shows as plain
 // text, so the box never jumps.
-export default function Editor({ value, onChange, onRun, errorLine, autoFocus, resetKey = 0, minLines = 3 }: Props) {
+export default function Editor({ value, onChange, onRun, errorLine, autoFocus, resetKey = 0, minLines = 3, language = "python" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const ed = useRef<EditorHandle | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -27,11 +29,12 @@ export default function Editor({ value, onChange, onRun, errorLine, autoFocus, r
 
   useEffect(() => {
     let dead = false;
-    import("../../lib/pyrun/cm").then(({ createEditor }) => {
+    Promise.all([import("../../lib/pyrun/cm"), language === "sql" ? import("@codemirror/lang-sql") : null]).then(([{ createEditor }, sqlMode]) => {
       if (dead || !host.current) return;
       ed.current = createEditor(host.current, latest.current, {
         onChange: (v) => cb.current.onChange?.(v),
         onRun: () => cb.current.onRun?.(),
+        ...(sqlMode ? { language: sqlMode.sql({ dialect: sqlMode.MySQL }), label: "SQL code editor" } : {}),
       });
       setLoaded(true);
       if (autoFocus) ed.current.focus();
