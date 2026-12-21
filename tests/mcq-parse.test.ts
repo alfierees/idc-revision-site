@@ -136,6 +136,18 @@ describe("shuffleMcq", () => {
   });
 });
 
+describe("inline options ending in a capital letter", () => {
+  it("keeps every option when one ends in a single capital (\"B, A, C.\")", () => {
+    const prompt = `> [!question] Question
+> For a bow-shaped PPF, in what order are workers moved to X?
+> a. B, A, C. b. C, B, A. c. B, C, A. d. All the other answers are wrong.`;
+    const m = parseMcq(prompt, "> [!success] Answer: a\n> Worker B, then A, then C.")!;
+    expect(m).not.toBeNull();
+    expect(m.options.map((o) => o.text)).toEqual(["B, A, C.", "C, B, A.", "B, C, A.", "All the other answers are wrong."]);
+    expect(m.options[0].correct).toBe(true);
+  });
+});
+
 describe("paper-level shuffle", () => {
   it("only shuffles papers whose key leans on one letter", () => {
     expect(keyIsLopsided([0, 0, 0, 1, 2])).toBe(true);

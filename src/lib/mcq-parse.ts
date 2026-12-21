@@ -110,7 +110,10 @@ function findOptionRun(lines: string[]): OptionRun | null {
  * when a, b, c… run in order from the first "a" token to the end of the line.
  */
 function inlineOptions(line: string): { lead: string; options: { label: string; text: string }[] } | null {
-  const tokenRe = /(^|[\s:;(])(?:\*\*)?(?:\(([A-Ha-h])\)|([A-Ha-h])[.)])(?:\*\*)?\s+/g;
+  // The trailing space is a lookahead, not consumed: an option that ends in a
+  // capital letter ("a. B, A, C. b. C, B, A.") would otherwise eat the space
+  // the next label needs in front of it.
+  const tokenRe = /(^|[\s:;(])(?:\*\*)?(?:\(([A-Ha-h])\)|([A-Ha-h])[.)])(?:\*\*)?(?=\s)/g;
   const tokens: { label: string; at: number; after: number }[] = [];
   for (const m of line.matchAll(tokenRe)) {
     tokens.push({ label: (m[2] ?? m[3])!, at: m.index! + m[1].length, after: m.index! + m[0].length });

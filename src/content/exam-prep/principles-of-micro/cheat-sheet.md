@@ -203,7 +203,7 @@ So **accounting − economic profit = implicit costs** (forgone salary, forgone 
 ## 6. Lec 08 — Elasticity
 
 $$
-E_d = \frac{\%\Delta Q^d}{\%\Delta P}, \qquad \text{midpoint: } \%\Delta Q = \frac{Q_2 - Q_1}{(Q_1 + Q_2)/2}, \quad \%\Delta P = \frac{P_2 - P_1}{(P_1 + P_2)/2}
+E_d = \frac{\%\Delta Q^d}{\%\Delta P}, \qquad \text{midpoint: } \%\Delta Q = \frac{Q_2 - Q_1}{(Q_1 + Q_2)/2} \times 100\%, \quad \%\Delta P = \frac{P_2 - P_1}{(P_1 + P_2)/2} \times 100\%
 $$
 
 The midpoint method gives the **same answer in both directions** (A→B and B→A). Use it unless told otherwise.
