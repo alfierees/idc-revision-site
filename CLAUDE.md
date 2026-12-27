@@ -33,6 +33,13 @@ Ingestion is driven by the user-level **`/ingest <subject-slug>`** slash command
 - **Obsidian image embeds** (`![[Foo.png|300]]`) are rewritten by a pre-pass in `src/lib/render-markdown-string.ts` to `/images/<subject>/<slug>.<ext>` — keep them verbatim in lecture copies; ingest copies the bytes.
 - **Content collections** (subjects, terms, recipes, lectures, problem-sets, past-papers, glossary, exam-prep) are defined in `src/content.config.ts` under `src/content/`.
 
+## "Ask the notes" bot
+
+- `POST /api/ask` (`src/pages/api/ask.ts`) is the site's only server function; every page stays prerendered. With the Vercel adapter the static site lands in `dist/client/`.
+- Search is in-memory keyword search (BM25, `src/lib/ask/search.ts`) over one course at a time. `scripts/ask/build-index.ts` regenerates the passages in `src/generated/ask/` before every `dev` and `build`, so there is nothing to re-index by hand. `tests/ask/questions.json` holds reference questions with the pages that should be found.
+- The model and its prices are constants in `src/lib/ask/model.ts` (change both together: the monthly cap is computed from the prices). Limits are in `src/lib/ask/limits.ts`.
+- Needs `RAG_REDIS_KV_REST_API_URL` and `RAG_REDIS_KV_REST_API_TOKEN` (Upstash Redis via Vercel). Without them it answers "isn't switched on here yet" rather than running without limits. The AI Gateway signs in by itself on Vercel. Requests ask for zero data retention, which the Gateway only allows on a paid Vercel plan or with purchased Gateway credits.
+
 ## Vault mapping
 
 - **Project notes** (overview, decisions, build log, specs, plans): `~/Documents/Obsidian/Projects/projects/idc-revision/` — Title Case em-dash filenames, e.g. `IDC Revision — Build Log.md`.

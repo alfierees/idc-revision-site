@@ -3,6 +3,7 @@ import "../styles/globals.css";
 import { getCollection } from "astro:content";
 import Analytics from '@vercel/analytics/astro';
 import { groupBySemester } from "../lib/semesters";
+import AskPanel from "./AskPanel";
 import BadgeToaster from "./progress/BadgeToaster";
 import CourseChip from "./progress/CourseChip";
 import NavIcon from "./NavIcon.astro";
@@ -31,6 +32,11 @@ const current = subject ? subjects.find((s) => s.slug === subject) : undefined;
 const currentGroup = current
   ? groupBySemester(subjects).find((g) => g.semester.year === current.year && g.semester.semester === current.semester)
   : undefined;
+
+// The ask panel needs every course only where it shows its own course picker.
+const askCourses = groupBySemester(subjects)
+  .flatMap((g) => g.live.map(({ slug, title }) => ({ slug, title, semester: g.semester.label })))
+  .filter((c) => !current || c.slug === current.slug);
 
 const tabs: { id: string; label: string }[] = [
   { id: "lectures",     label: "Lectures" },
@@ -285,6 +291,7 @@ const section = active ?? "dictionary";
       import { startPostHog } from "../lib/analytics/posthog";
       startPostHog();
     </script>
+    <AskPanel client:idle subject={current?.slug} courses={askCourses} />
     <BadgeToaster client:idle />
   </body>
 </html>
