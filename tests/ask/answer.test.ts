@@ -15,6 +15,11 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("[1] a\nthree");
     expect(prompt).toContain("Student: Earlier");
   });
+
+  it("drops old citation numbers from earlier replies but keeps code", () => {
+    const { prompt } = buildPrompt("Next?", [{ role: "assistant", content: "Use `x[1]` here [2][3]. Also this [1, 4]." }], []);
+    expect(prompt).toContain("Tutor: Use `x[1]` here. Also this.");
+  });
 });
 
 describe("citedSources", () => {
