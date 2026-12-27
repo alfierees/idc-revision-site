@@ -1,0 +1,201 @@
+[
+ {
+  "id": "acc-01",
+  "subject": "accounting",
+  "question": "What sequence should I follow to decide when a customer contract produces revenue?",
+  "relevantDocs": [
+   "recipes/accounting/applying-the-asc-606-ifrs-15-five-step-model",
+   "lectures/accounting/session-8-revenue-recognition"
+  ]
+ },
+ {
+  "id": "acc-02",
+  "subject": "accounting",
+  "question": "In Assignment 1, why does Investor A convert their SAFE at $50 per share?",
+  "relevantDocs": [
+   "problem-sets/accounting/assignment-1#2"
+  ]
+ },
+ {
+  "id": "acc-03",
+  "subject": "accounting",
+  "question": "After acquiring a company, how is goodwill calculated and what happens to it afterward?",
+  "relevantDocs": [
+   "lectures/accounting/session-7-business-combination"
+  ]
+ },
+ {
+  "id": "acc-04",
+  "subject": "accounting",
+  "question": "Why is the start-up DCF valuation in Assignment 3 so sensitive to WACC?",
+  "relevantDocs": [
+   "problem-sets/accounting/assignment-3#2"
+  ]
+ },
+ {
+  "id": "econ-01",
+  "subject": "econometrics",
+  "question": "Why do I need robust standard errors for a linear probability model?",
+  "relevantDocs": [
+   "lectures/econometrics/lec-02-linear-probability-model-lpm"
+  ]
+ },
+ {
+  "id": "econ-02",
+  "subject": "econometrics",
+  "question": "What do relevance and the exclusion restriction each require of an instrumental variable?",
+  "relevantDocs": [
+   "lectures/econometrics/lec-04-instrumental-variables"
+  ]
+ },
+ {
+  "id": "econ-03",
+  "subject": "econometrics",
+  "question": "What comparison identifies an effect in an individual fixed-effects model?",
+  "relevantDocs": [
+   "lectures/econometrics/lec-08-fixed-effects-in-panel-data"
+  ]
+ },
+ {
+  "id": "econ-04",
+  "subject": "econometrics",
+  "question": "What does parallel trends mean in difference-in-differences?",
+  "relevantDocs": [
+   "lectures/econometrics/lec-10-difference-in-differences"
+  ]
+ },
+ {
+  "id": "ml-01",
+  "subject": "machine-learning",
+  "question": "Why is 86% accuracy an unconvincing result on the loan-default notebook?",
+  "relevantDocs": [
+   "exam-prep/machine-learning/loan-pipeline-plain-english",
+   "exam-prep/machine-learning/loan-pipeline-code-walkthrough"
+  ]
+ },
+ {
+  "id": "ml-02",
+  "subject": "machine-learning",
+  "question": "Which loan columns leak information that would not exist at application time?",
+  "relevantDocs": [
+   "exam-prep/machine-learning/loan-pipeline-plain-english"
+  ]
+ },
+ {
+  "id": "ml-03",
+  "subject": "machine-learning",
+  "question": "Why must I split the loan data before fitting the imputer and scaler?",
+  "relevantDocs": [
+   "exam-prep/machine-learning/loan-pipeline-plain-english",
+   "exam-prep/machine-learning/loan-pipeline-code-walkthrough"
+  ]
+ },
+ {
+  "id": "ml-04",
+  "subject": "machine-learning",
+  "question": "Why does feature scaling matter for k-nearest neighbours?",
+  "relevantDocs": [
+   "lectures/machine-learning/lec-05-model-selection-knn",
+   "lectures/machine-learning/lecture-3-classification-knn-random-tree"
+  ]
+ },
+ {
+  "id": "macro-01",
+  "subject": "macro-economics",
+  "question": "Why does a temporary income windfall raise consumption less than a permanent pay rise?",
+  "relevantDocs": [
+   "lectures/macro-economics/lec-02-consumption-and-saving"
+  ]
+ },
+ {
+  "id": "macro-02",
+  "subject": "macro-economics",
+  "question": "In the sample growth-accounting question, does TFP or capital explain more of the fourfold GDP gap?",
+  "relevantDocs": [
+   "past-papers/macro-economics/pp-01-sample-exam-2026#q1"
+  ]
+ },
+ {
+  "id": "macro-03",
+  "subject": "macro-economics",
+  "question": "In the sample exam's production function with R plus N, what happens to robot demand after immigration?",
+  "relevantDocs": [
+   "past-papers/macro-economics/pp-01-sample-exam-2026#q2"
+  ]
+ },
+ {
+  "id": "macro-04",
+  "subject": "macro-economics",
+  "question": "How does a higher labour-income tax affect labour supply in the course model?",
+  "relevantDocs": [
+   "lectures/macro-economics/lec-10-fiscal-policy"
+  ]
+ },
+ {
+  "id": "micro-01",
+  "subject": "micro",
+  "question": "Why might a risk-averse person reject the apparently fair 56-shekel insurance policy in EX-2?",
+  "relevantDocs": [
+   "problem-sets/micro/ex-2-micro-3#1",
+   "recipes/micro/actuarially-fair-premium"
+  ]
+ },
+ {
+  "id": "micro-02",
+  "subject": "micro",
+  "question": "How can a deductible reduce moral hazard yet make adverse selection worse?",
+  "relevantDocs": [
+   "problem-sets/micro/ex-2-micro-3#2b"
+  ]
+ },
+ {
+  "id": "micro-03",
+  "subject": "micro",
+  "question": "For an optimal two-part tariff with identical consumers, how do I set the per-unit price and entry fee?",
+  "relevantDocs": [
+   "recipes/micro/optimal-two-part-tariff",
+   "lectures/micro/topic-2-equilibrium-in-different-market-structures"
+  ]
+ },
+ {
+  "id": "micro-04",
+  "subject": "micro",
+  "question": "Whose indifference determines my mixing probability in a mixed-strategy Nash equilibrium?",
+  "relevantDocs": [
+   "recipes/micro/solving-mixed-strategy-ne"
+  ]
+ },
+ {
+  "id": "dm-01",
+  "subject": "digital-marketing",
+  "question": "Why can first-click or last-click attribution mislead on a long customer journey?",
+  "relevantDocs": [
+   "lectures/digital-marketing/lec-02a-taxonomy-attribution"
+  ]
+ },
+ {
+  "id": "dm-02",
+  "subject": "digital-marketing",
+  "question": "In the deepfake advertising reading, how is a deepfake different from a GAN?",
+  "relevantDocs": [
+   "lectures/digital-marketing/lec-08-deepfakes-ai-ads",
+   "exam-prep/digital-marketing/cram-sheet"
+  ]
+ },
+ {
+  "id": "dm-03",
+  "subject": "digital-marketing",
+  "question": "Does emotional contagion directly increase a superstar influencer's performance in Lee and Theokary?",
+  "relevantDocs": [
+   "lectures/digital-marketing/lec-09b-superstar-influencer"
+  ]
+ },
+ {
+  "id": "dm-04",
+  "subject": "digital-marketing",
+  "question": "What makes connected TV advertising different from linear broadcast advertising?",
+  "relevantDocs": [
+   "lectures/digital-marketing/lec-09-class-emerging-platforms-trends"
+  ]
+ }
+]
